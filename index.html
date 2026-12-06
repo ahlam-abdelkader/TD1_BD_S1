@@ -1,0 +1,1261 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light">
+<title>TD 1 : Modélisation | Introduction aux Bases de Données</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700;800&family=Literata:opsz,wght@7..72,400;7..72,500;7..72,600&family=JetBrains+Mono:wght@400;600&display=swap" rel="stylesheet">
+<style>
+:root{
+  --text:#1e2230; --muted:#687083; --line:#e7e9f0; --soft:#f7f8fb;
+  --c:#4c6ef5; --cs:#edf2ff; --cm:#dbe4ff;
+  --green:#12b886; --green-s:#e6fcf5; --red:#e8590c; --red-s:#fff4e6;
+  --mono:'JetBrains Mono',ui-monospace,monospace;
+}
+*{box-sizing:border-box}
+html{scroll-behavior:smooth;scroll-padding-top:74px}
+body{margin:0;background:#fff;color:var(--text);font-family:Inter,system-ui,-apple-system,Segoe UI,Roboto,sans-serif;font-size:18px;line-height:1.6}
+.wrap{max-width:1180px;margin:0 auto;padding:0 28px}
+code{font-family:var(--mono);font-size:.9em}
+.pk{text-decoration:underline;text-underline-offset:3px;font-weight:600}
+.fk{color:var(--c);font-weight:700}
+
+/* couleurs de section */
+.s-notions{--c:#4c6ef5;--cs:#edf2ff;--cm:#dbe4ff}
+.s-ex1{--c:#0ca678;--cs:#e6fcf5;--cm:#c3fae8}
+.s-ex2{--c:#f76707;--cs:#fff4e6;--cm:#ffe8cc}
+.s-ex3{--c:#1098ad;--cs:#e3fafc;--cm:#c5f6fa}
+.s-ex4{--c:#d6336c;--cs:#fff0f6;--cm:#ffdeeb}
+
+/* en-tête */
+header.hero{padding:64px 0 46px;background:linear-gradient(180deg,#f7f8ff 0%,#fff 100%);border-bottom:1px solid var(--line)}
+.kicker{font-size:14px;font-weight:600;color:var(--muted);letter-spacing:.04em;text-transform:uppercase}
+h1{font-size:clamp(36px,5.5vw,58px);line-height:1.08;margin:14px 0 12px;letter-spacing:-.025em}
+.hero .sub{font-size:21px;color:var(--muted);max-width:760px;margin:0}
+.chips{display:flex;flex-wrap:wrap;gap:10px;margin-top:30px}
+.chips a{display:flex;align-items:center;gap:10px;text-decoration:none;color:var(--text);font-weight:600;font-size:15.5px;padding:10px 16px 10px 12px;border-radius:12px;background:var(--cs);border:1px solid var(--cm);transition:transform .15s}
+.chips a:hover{transform:translateY(-2px)}
+.chips a i{width:10px;height:10px;border-radius:50%;background:var(--c)}
+.hint-line{margin-top:22px;font-size:15.5px;color:var(--muted)}
+
+/* nav */
+nav.top{position:sticky;top:0;z-index:30;background:rgba(255,255,255,.94);backdrop-filter:blur(10px);border-bottom:1px solid var(--line)}
+nav.top .wrap{display:flex;align-items:center;gap:8px;padding-top:10px;padding-bottom:10px}
+nav .links{display:flex;gap:4px;overflow-x:auto;flex:1}
+nav .links a{flex:none;text-decoration:none;color:var(--text);font-weight:600;font-size:14.5px;padding:7px 14px;border-radius:999px;transition:.15s}
+nav .links a:hover{background:var(--soft)}
+nav .links a.active{background:var(--c);color:#fff}
+.tools{display:flex;gap:4px;flex:none}
+.tools button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--line);background:#fff;border-radius:8px;padding:6px 10px;cursor:pointer;color:var(--text)}
+.tools button:hover{background:var(--soft)}
+#progress{height:3px;background:linear-gradient(90deg,#4c6ef5,#0ca678,#f76707,#1098ad,#d6336c);width:0}
+
+/* sections */
+section{padding:70px 0 40px;border-bottom:1px solid var(--line)}
+.sec-head{display:flex;justify-content:space-between;align-items:flex-start;gap:20px;flex-wrap:wrap;margin-bottom:8px}
+.tag{display:inline-block;font-size:13px;font-weight:700;letter-spacing:.07em;text-transform:uppercase;color:var(--c);background:var(--cs);padding:4px 10px;border-radius:6px}
+h2{font-size:clamp(28px,3.6vw,38px);letter-spacing:-.015em;margin:10px 0 6px;line-height:1.15}
+h3{font-size:22px;margin:40px 0 12px}
+.lead{color:var(--muted);margin:0 0 10px;font-size:18px}
+
+.grid{display:grid;gap:16px}
+.g2{grid-template-columns:repeat(2,1fr)}.g3{grid-template-columns:repeat(3,1fr)}.g4{grid-template-columns:repeat(4,1fr)}
+@media(max-width:900px){.g3,.g4{grid-template-columns:1fr 1fr}}
+@media(max-width:640px){.g2,.g3,.g4{grid-template-columns:1fr}}
+.card{border:1px solid var(--line);border-radius:16px;padding:18px 20px;background:#fff;border-top:4px solid var(--k,var(--c))}
+.card h4{margin:0 0 6px;font-size:19px}
+.card p{margin:0;font-size:16.5px;color:#3d4252}
+.card .ex{margin-top:8px;font-size:14.5px;color:var(--muted)}
+.callout{border-radius:14px;padding:14px 18px;margin:14px 0;font-size:17px;background:var(--cs);border:1px solid var(--cm)}
+.callout > b:first-child{display:block;margin-bottom:2px;color:var(--c)}
+
+.box{border:1px solid var(--line);border-radius:18px;padding:18px;background:#fff}
+.diagram{width:100%;overflow-x:auto;background:#fff;border:1px solid var(--line);border-radius:14px;padding:10px}
+.diagram svg{display:block;margin:0 auto;max-width:100%;height:auto}
+.diagram svg *{transition:opacity .35s}
+.t tr.hlrow td{background:var(--cs)}
+
+.enonce{background:var(--soft);border:1px solid var(--line);border-left:5px solid var(--c);border-radius:14px;padding:16px 22px;font-size:18px}
+.enonce p{margin:7px 0}
+.enonce.mini{font-size:14.5px;line-height:1.5;padding:12px 16px;border-left-width:4px}
+.enonce.mini p{margin:4px 0}
+.k-ent,.k-ass,.k-card{border-radius:4px;padding:0 2px;transition:background .35s}
+.m-ent .k-ent{background:#d0ebff}
+.m-ass .k-ass{background:#ffe8cc}
+.m-card .k-card{background:#d3f9d8}
+.legend{display:flex;gap:14px;flex-wrap:wrap;font-size:13.5px;color:var(--muted);margin-top:6px}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;margin-right:5px;vertical-align:-1px}
+.work{border:2px dashed var(--cm);border-radius:14px;padding:14px 18px;margin:16px 0;font-size:17px;background:#fff}
+.work b{color:var(--c)}
+
+table.t{border-collapse:collapse;font-size:15.5px;background:#fff}
+table.t caption{text-align:left;font-weight:700;margin-bottom:4px;font-size:14.5px}
+table.t th,table.t td{border:1px solid var(--line);padding:7px 11px;text-align:left;vertical-align:top}
+table.t th{background:var(--soft);font-weight:600}
+table.t td.null{color:var(--muted);font-style:italic}
+.tables{display:flex;flex-wrap:wrap;gap:18px}
+
+/* boutons */
+.btn{font:inherit;font-weight:600;font-size:15.5px;border-radius:11px;padding:9px 16px;cursor:pointer;transition:.15s;border:1px solid var(--line);background:#fff;color:var(--text)}
+.btn:hover{background:var(--soft)}
+.btn.main{background:var(--c);border-color:var(--c);color:#fff}
+.btn.main:hover{filter:brightness(1.08)}
+.btn.soft{background:var(--cs);border-color:var(--cm);color:var(--c)}
+.btn:disabled{opacity:.4;cursor:default}
+.btn.sm{font-size:13.5px;padding:6px 11px;border-radius:9px}
+
+/* minuteur */
+.timer{display:flex;align-items:center;gap:8px;border:1px solid var(--cm);background:var(--cs);border-radius:14px;padding:8px 12px}
+.timer .clock{font-family:var(--mono);font-size:28px;font-weight:600;min-width:100px;text-align:center;color:var(--text)}
+.timer.over .clock{color:var(--red)}
+.timer button{font:inherit;font-size:13px;font-weight:600;border:1px solid var(--cm);background:#fff;border-radius:8px;padding:5px 9px;cursor:pointer;color:var(--text)}
+.timer button.sel{background:var(--text);color:#fff;border-color:var(--text)}
+.timer button.go{background:var(--c);border-color:var(--c);color:#fff}
+
+/* correction pas à pas */
+.reveal{display:flex;justify-content:center;margin:26px 0 6px}
+.corr{display:none;margin-top:16px;border:1px solid var(--cm);border-radius:20px;padding:20px;background:linear-gradient(180deg,var(--cs) 0,#fff 140px)}
+.corr.show{display:block;animation:fade .35s}
+.pills{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:14px}
+.pills button{font:inherit;font-size:13.5px;font-weight:600;padding:6px 12px;border-radius:999px;border:1px solid var(--cm);background:#fff;color:var(--muted);cursor:pointer;transition:.2s}
+.pills button.done{color:var(--c)}
+.pills button.cur{background:var(--c);border-color:var(--c);color:#fff}
+.st-bottom{display:grid;grid-template-columns:1fr 1fr;gap:18px;margin-top:14px;align-items:start}
+.st-bottom.one{grid-template-columns:1fr}
+@media(max-width:860px){.st-bottom{grid-template-columns:1fr}}
+.st-text{font-size:17.5px;animation:fade .3s}
+.st-text h4{margin:0 0 8px;font-size:21px}
+.st-nav{display:flex;align-items:center;gap:8px;margin-top:16px;flex-wrap:wrap}
+.st-nav .count{margin-left:auto;color:var(--muted);font-size:14px}
+.answer{display:inline-block;font-weight:800;padding:3px 14px;border-radius:999px;margin-right:10px;font-size:16px}
+.answer.oui{background:var(--green-s);color:var(--green)}
+.answer.non{background:var(--red-s);color:var(--red)}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+
+/* MLD */
+.mld{font-family:var(--mono);font-size:15px;background:#fff;border:1px solid var(--line);border-radius:14px;padding:8px}
+.mld .ln{white-space:nowrap;overflow-x:auto;padding:7px 10px;border-radius:9px;transition:background .3s,opacity .3s;display:flex;gap:10px;align-items:baseline}
+.mld .ln .no{color:#b4b9c6;font-size:12px;min-width:16px}
+.mld .ln.hid{opacity:.0;height:0;padding:0 10px;overflow:hidden}
+.mld .ln.cur{background:var(--cs);box-shadow:inset 4px 0 0 var(--c)}
+.mld.click .ln{cursor:pointer}
+.mld.click .ln:hover{background:var(--soft)}
+.mld-title{font-size:13px;font-weight:700;text-transform:uppercase;letter-spacing:.06em;color:var(--muted);margin:0 0 6px}
+
+/* lecture de cardinalités */
+.occ{display:grid;grid-template-columns:1.3fr 1fr;gap:16px;align-items:stretch}
+@media(max-width:860px){.occ{grid-template-columns:1fr}}
+.tabs{display:flex;gap:8px;flex-wrap:wrap;margin:12px 0}
+.tabs button{font:inherit;font-size:15px;font-weight:600;padding:8px 14px;border-radius:10px;border:1px solid var(--line);background:#fff;cursor:pointer}
+.tabs button.on{background:var(--c);color:#fff;border-color:var(--c)}
+
+/* transformateur MCD -> MLD */
+.tr-stage{position:relative;border:1px solid var(--line);border-radius:16px;padding:14px;background:#fff}
+.tr-tables{display:flex;justify-content:space-around;gap:16px;flex-wrap:wrap;margin-top:16px;min-height:150px;padding-top:16px;border-top:2px dashed var(--line);position:relative}
+.tr-tables:before{content:"Schéma relationnel";position:absolute;top:-12px;left:14px;background:#fff;padding:0 8px;font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted)}
+.tbl{min-width:170px;border:1.5px solid var(--text);border-radius:10px;overflow:hidden;font-family:var(--mono);font-size:15px;opacity:0;transform:translateY(10px);transition:.45s}
+.tbl.vis{opacity:1;transform:none}
+.tbl .th{background:var(--text);color:#fff;font-weight:600;padding:6px 12px;font-family:var(--sans);font-size:15px}
+.tbl .col{padding:4px 12px;border-top:1px solid var(--line)}
+.tbl .col.pk{font-weight:700;text-decoration:underline;text-underline-offset:3px}
+.tbl .col.fk{color:var(--c);font-weight:700;background:var(--cs);max-height:0;padding:0 12px;border-top-width:0;overflow:hidden;transition:max-height .4s,padding .4s}
+.tbl .col.fk.vis{max-height:40px;padding:4px 12px;border-top-width:1px}
+.tbl .col.fk.pkfk{text-decoration:underline;text-underline-offset:3px}
+.chip{position:absolute;z-index:5;font-family:var(--mono);font-size:15px;font-weight:700;color:#fff;background:var(--c);padding:4px 12px;border-radius:8px;pointer-events:none;box-shadow:0 8px 20px rgba(0,0,0,.18)}
+.tr-text{margin-top:14px;font-size:17.5px;min-height:56px}
+.tr-text b{color:var(--c)}
+
+
+
+/* notions : nouveaux blocs */
+.ul{margin:4px 0 0;padding-left:18px;font-size:16px;color:#3d4252}.ul li{margin:4px 0}
+.di{margin-top:16px}
+.di-stage{display:flex;align-items:center;justify-content:center;gap:26px;flex-wrap:wrap;min-height:70px}
+.chipd{display:inline-block;font-family:var(--mono);font-weight:600;background:#f1f3f5;border:1px solid #dee2e6;border-radius:8px;padding:4px 12px;margin:0 3px;transition:.4s}
+.di-chips{display:flex;gap:8px}
+.di-arrow{font-size:28px;color:var(--muted);opacity:.25;transition:.4s}
+.di-sent{font-size:22px;opacity:.15;filter:blur(1px);transition:.5s}
+.di.on .di-sent{opacity:1;filter:none}.di.on .di-sent .chipd{background:var(--cs);border-color:var(--cm);color:var(--c)}
+.di.on .di-arrow{opacity:1;color:var(--c)}
+.di-lab{display:flex;justify-content:space-around;font-size:13.5px;font-weight:700;letter-spacing:.05em;text-transform:uppercase;color:var(--muted);margin-top:8px}
+.di #diLab2{opacity:.3;transition:.4s}.di.on #diLab2{opacity:1;color:var(--c)}
+.tabs button.ghost{border-style:dashed;color:var(--muted)}
+table.dt{border-collapse:separate;border-spacing:0;font-size:16px;margin:4px auto;min-width:420px;border:1.5px solid var(--text);border-radius:10px;overflow:hidden;background:#fff}
+table.dt caption{caption-side:top;font-weight:800;font-size:16px;padding:6px 12px;background:var(--text);color:#fff;border-radius:10px 10px 0 0;transition:.3s}
+table.dt th,table.dt td{padding:7px 14px;border-top:1px solid var(--line);text-align:left;transition:background .35s,color .35s,opacity .35s}
+table.dt th{background:var(--soft);font-weight:700}
+table.dt th.pk{text-decoration:underline;text-underline-offset:3px}
+table.dt .hc{background:#e5dbff}
+table.dt tr.hl td{background:var(--cm)}
+table.dt tr.add td{background:#d3f9d8}
+table.dt td.upd{background:#ffe8cc;font-weight:700}
+table.dt tr.del td{background:#ffe3e3;color:#c92a2a;text-decoration:line-through;opacity:.6}
+table.dt td.dup{background:#fff0f0;color:#c92a2a}
+table.dt.capon caption{background:var(--c)}
+.sqlline{font-family:var(--mono);font-size:15px;text-align:center;margin-top:10px;color:var(--c);min-height:24px}
+.ana-text{text-align:center;font-size:17px;margin:12px 0 0;min-height:27px}
+.reds{display:flex;flex-wrap:wrap;gap:16px;justify-content:center;align-items:flex-start}
+.reds table.dt{min-width:0;margin:0}
+.qbreak{margin:46px 0 10px;text-align:center;font-size:40px;font-weight:800;color:var(--c);letter-spacing:-.01em}
+
+/* ===== affichage page par page ===== */
+.page-hidden{display:none!important}
+.npage{animation:fade .35s}
+section.pg{min-height:calc(100vh - 140px)}
+.subnav{display:flex;gap:6px;flex-wrap:wrap;margin:12px 0 4px}
+.subnav button{font:inherit;font-size:13.5px;font-weight:700;min-width:34px;height:34px;padding:0 10px;border-radius:999px;border:1px solid var(--cm);background:#fff;color:var(--muted);cursor:pointer;transition:.2s}
+.subnav button.done{color:var(--c)}
+.subnav button.cur{background:var(--c);border-color:var(--c);color:#fff}
+.pager{position:sticky;bottom:0;z-index:25;background:rgba(255,255,255,.95);backdrop-filter:blur(10px);border-top:1px solid var(--line)}
+.pager .wrap{display:flex;align-items:center;gap:10px;padding-top:10px;padding-bottom:10px;max-width:1500px}
+.pager .count{margin:0 auto;color:var(--muted);font-size:14px;font-weight:600}
+.pager .btn{max-width:42%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.pager .btn small{font-weight:500;opacity:.8}
+section.pg .wrap{max-width:1180px}
+section.pg.wide .wrap{max-width:1500px}
+/* ===== énoncé / correction côte à côte ===== */
+.ex-grid.open{display:grid;grid-template-columns:minmax(0,.8fr) minmax(0,1.4fr);gap:24px;align-items:start}
+.ex-grid.open .ex-left{position:sticky;top:78px;max-height:calc(100vh - 160px);overflow:auto;padding-right:6px}
+.ex-grid.open .enonce{font-size:15px;line-height:1.55;padding:12px 16px}
+.ex-grid.open .enonce p{margin:5px 0}
+.ex-grid.open .work{font-size:15px;padding:10px 14px}
+.ex-grid.open #ex1List{columns:1!important}
+.ex-grid.open .hide-open{display:none}
+.ex-grid.open .reveal{justify-content:flex-start;margin:12px 0 0}
+.ex-grid.open .corr{margin-top:0}
+.ex-grid.open .st-bottom{grid-template-columns:1fr}
+@media(max-width:1000px){.ex-grid.open{display:block}.ex-grid.open .ex-left{position:static;max-height:none}}
+.mld.lefthl .ln{cursor:pointer}
+.ex-grid.open .mld .ln{white-space:normal;font-size:14px;padding:5px 8px}
+header.hero{padding:40px 0 30px}
+.mld.lefthl .ln.cur{background:var(--cs);box-shadow:inset 4px 0 0 var(--c)}
+footer{padding:40px 0 60px;background:var(--soft)}
+@media(max-width:700px){#ex1List{columns:1!important}.timer{flex-wrap:wrap}.tools #zOut,.tools #zIn{display:none}.wrap{padding:0 18px}body{font-size:16.5px}}
+footer .mail{font-size:19px}
+footer .mail b{font-family:var(--mono);color:#4c6ef5}
+
+/* ================= Identité visuelle : calme, doux, arrondi ================= */
+:root{
+  --text:#23263a; --muted:#6d7186; --line:#eceef3; --soft:#f3f4f8; --paper:#fafafc;
+  --sans:"Plus Jakarta Sans",system-ui,-apple-system,"Segoe UI",sans-serif;
+  --serif:Literata,Charter,Georgia,serif;
+  --hl:#dff6ea; --r:22px;
+}
+.s-notions{--c:#3b4cc0;--cs:#eceffe;--cm:#d9defc}
+.s-ex1{--c:#138a5b;--cs:#e4f5ec;--cm:#c9ebd9}
+.s-ex2{--c:#b4560b;--cs:#fff0e2;--cm:#fde0c3}
+.s-ex3{--c:#0b7a8c;--cs:#e1f3f6;--cm:#c4e7ed}
+.s-ex4{--c:#b42357;--cs:#fdecf2;--cm:#f9d3e1}
+body{font-family:var(--serif);color:var(--text);line-height:1.65}
+h1,h2,h3,h4,.kicker,.tag,.btn,nav,.chips,.pills,.subnav,.tabs,.legend,.pager,.st-nav,table.t,table.dt,.mld-title,.card h4,.callout>b:first-child,.work b,.tr-text,.sqlline,.ana-text,.di-lab,.count,.answer,.timer,footer,.tbl .th{font-family:var(--sans)}
+h1{font-weight:800;letter-spacing:-.03em}
+h2{font-weight:800;letter-spacing:-.025em}
+h3,h4{font-weight:700;letter-spacing:-.01em}
+
+header.hero{background:var(--paper);border-bottom:0;padding:56px 0 40px}
+header.hero .kicker{color:var(--muted);letter-spacing:.12em;font-size:12.5px}
+.hero .sub{font-family:var(--serif)}
+.chips a{border:0;border-radius:999px;background:var(--cs);color:var(--c);padding:9px 18px 9px 14px}
+.chips a:hover{transform:none;filter:brightness(.97)}
+
+nav.top{border-bottom:0;box-shadow:0 1px 0 var(--line)}
+nav .links a{color:var(--muted)}
+nav .links a:hover{background:var(--soft);color:var(--text)}
+nav .links a.active{background:var(--cs);color:var(--c)}
+.tools button{border:0;background:var(--soft);border-radius:999px;padding:6px 12px}
+.tools button:hover{background:var(--line)}
+#progress{height:3px;border-radius:0 3px 3px 0}
+
+section{border-bottom:0}
+.tag{background:var(--cs);color:var(--c);border-radius:999px;padding:5px 13px;letter-spacing:.12em;font-size:12px}
+.lead{font-family:var(--serif)}
+
+.card{border:0;border-radius:var(--r);background:var(--cs);padding:20px 22px}
+.card h4{color:var(--k,var(--c))}
+.card p{color:#3f4356}
+.callout{border:0;border-radius:18px;background:var(--cs);padding:15px 20px}
+.callout > b:first-child{font-size:15px;letter-spacing:.01em}
+.box{border:0;border-radius:var(--r);background:var(--paper)}
+.diagram{border:0;border-radius:var(--r);background:#fff;box-shadow:0 0 0 1px var(--line)}
+
+.enonce{border:0;border-radius:var(--r);background:var(--paper);box-shadow:0 0 0 1px var(--line);padding:18px 24px}
+.m-ent .k-ent{background:#dbe6ff}.m-ass .k-ass{background:#ffe9cf}.m-card .k-card{background:var(--hl)}
+.work{border:1.5px dashed var(--cm);border-radius:18px;background:#fff}
+
+table.t{border-collapse:separate;border-spacing:0;border-radius:14px;overflow:hidden;box-shadow:0 0 0 1px var(--line)}
+table.t th,table.t td{border:0;border-top:1px solid var(--line)}
+table.t tr:first-child th,table.t tr:first-child td{border-top:0}
+table.t th{background:var(--cs);color:var(--text)}
+table.dt{border:0;box-shadow:0 0 0 1.5px var(--text);border-radius:14px}
+table.dt caption{border-radius:14px 14px 0 0}
+
+.btn{border:0;border-radius:999px;background:var(--soft);padding:10px 20px}
+.btn:hover{background:var(--line)}
+.btn.main{background:var(--c);color:#fff}
+.btn.soft{background:var(--cs);color:var(--c)}
+.btn.sm{border-radius:999px}
+
+.corr{border:0;border-radius:26px;background:var(--paper);box-shadow:0 0 0 1px var(--line)}
+.pills button,.subnav button{border:0;background:var(--soft);color:var(--muted)}
+.pills button.done,.subnav button.done{background:var(--cs);color:var(--c)}
+.pills button.cur,.subnav button.cur{background:var(--c);color:#fff}
+.tabs button{border:0;border-radius:999px;background:var(--soft)}
+.tabs button.on{background:var(--c);color:#fff}
+.tabs button.ghost{border:0;background:transparent;box-shadow:inset 0 0 0 1.5px var(--line)}
+.st-text h4{font-size:22px}
+
+.mld{border:0;border-radius:18px;background:#fff;box-shadow:0 0 0 1px var(--line)}
+.mld .ln{border-radius:12px}
+.tr-stage{border:0;border-radius:var(--r);box-shadow:0 0 0 1px var(--line)}
+.chipd{border:0;background:var(--soft);border-radius:999px}
+.pager{border-top:0;box-shadow:0 -1px 0 var(--line)}
+footer{background:var(--paper)}
+nav .links a.active{color:#fff}
+.pager .btn.main{background:var(--text);color:#fff}
+.pager .btn.main:hover{filter:none;background:#3a3e57}
+
+/* ================= v3 : sommaire, repères, bulles ================= */
+.chips{display:grid;grid-template-columns:repeat(5,minmax(0,1fr));gap:12px;margin-top:34px}
+@media(max-width:1000px){.chips{grid-template-columns:repeat(2,minmax(0,1fr))}}
+.chips a{display:flex;flex-direction:column;align-items:flex-start;gap:14px;padding:18px 18px 20px;border-radius:24px;background:var(--cs);color:var(--text);font-size:17px;font-weight:700;line-height:1.25;transition:transform .2s,box-shadow .2s}
+.chips a:hover{transform:translateY(-3px);box-shadow:0 14px 30px -18px var(--c)}
+.chips a small{display:block;font-size:12px;font-weight:600;letter-spacing:.1em;text-transform:uppercase;color:var(--c);margin-bottom:4px}
+.bub{display:grid;place-items:center;width:44px;height:44px;border-radius:50%;background:#fff;color:var(--c);font-family:var(--sans);font-weight:800;font-size:17px;box-shadow:0 0 0 1px var(--cm)}
+header.hero h1{font-size:clamp(40px,6vw,66px)}
+
+.where{display:flex;align-items:center;gap:8px;flex:none;max-width:38%;padding:5px 14px 5px 11px;border-radius:999px;background:var(--cs,var(--soft));color:var(--c,var(--text));font-family:var(--sans);font-weight:600;font-size:13.5px;white-space:nowrap;transition:background .3s,color .3s}
+.where i{width:8px;height:8px;border-radius:50%;background:currentColor;flex:none}
+.where span{overflow:hidden;text-overflow:ellipsis}
+@media(max-width:800px){.where{display:none}}
+
+/* chemin des notions */
+.subnav{position:relative;gap:0;justify-content:space-between;max-width:560px;margin:22px 0 8px}
+.subnav::before{content:"";position:absolute;left:17px;right:17px;top:50%;height:2px;background:repeating-linear-gradient(90deg,var(--cm) 0 6px,transparent 6px 12px);z-index:0}
+.subnav button{position:relative;z-index:1;width:34px;min-width:34px;padding:0;box-shadow:0 0 0 5px #fff}
+
+/* titre de notion : bulle + titre */
+.ntitle{display:flex;align-items:center;gap:16px;margin:30px 0 18px;font-size:clamp(24px,2.6vw,30px);font-weight:800;letter-spacing:-.02em}
+.ntitle .nb{display:grid;place-items:center;flex:none;width:56px;height:56px;border-radius:50%;background:var(--cs);color:var(--c);font-size:22px;font-weight:800}
+
+/* cartes teintées selon leur couleur */
+.card{background:color-mix(in srgb,var(--k,var(--c)) 8%,#fff);transition:transform .2s}
+.card h4{font-size:20px}
+.card .ex{display:inline-block;margin-top:12px;padding:4px 12px;border-radius:999px;background:#fff;color:var(--muted);font-family:var(--sans);font-size:13.5px}
+.card.crud{cursor:pointer}.card.crud:hover{transform:translateY(-3px)}
+
+/* comparaison avant / après */
+.vs2{position:relative}
+.vs2::after{content:"→";position:absolute;left:50%;top:50%;transform:translate(-50%,-50%);width:46px;height:46px;border-radius:50%;background:#fff;display:grid;place-items:center;font-family:var(--sans);font-weight:800;font-size:20px;color:var(--c);box-shadow:0 0 0 6px #fff,0 0 0 7px var(--line)}
+@media(max-width:640px){.vs2::after{display:none}}
+
+/* en-tête d'exercice : grande bulle */
+.exhead{display:flex;align-items:center;gap:20px}
+.exhead .bigbub{display:grid;place-items:center;flex:none;width:76px;height:76px;border-radius:50%;background:var(--cs);color:var(--c);font-family:var(--sans);font-weight:800;font-size:32px}
+.exhead h2{margin:8px 0 0}
+.ex-grid.open ~ * .exhead .bigbub{width:56px;height:56px}
+
+/* encadrés */
+.callout{position:relative;padding-left:24px}
+.callout::before{content:"";position:absolute;left:10px;top:16px;bottom:16px;width:4px;border-radius:4px;background:var(--c);opacity:.55}
+.work{background:var(--paper)}
+.npage{animation:pagein .4s ease-out}
+@keyframes pagein{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+section.pg:not(#notions){animation:pagein .4s ease-out}
+
+/* ================= Mode projecteur : plus de contraste ================= */
+body.proj{--text:#14162a;--muted:#3f4359;--line:#c3c8d6;--soft:#e3e6ee;--paper:#f4f5f9;font-weight:500}
+body.proj .s-notions{--c:#2a3aa8;--cs:#d6dcfb;--cm:#aab6f5}
+body.proj .s-ex1{--c:#0a7048;--cs:#cdeedc;--cm:#97d9b6}
+body.proj .s-ex2{--c:#9a4500;--cs:#ffe0c2;--cm:#f9c08a}
+body.proj .s-ex3{--c:#05667a;--cs:#c8eaf0;--cm:#8fd2de}
+body.proj .s-ex4{--c:#9c1546;--cs:#fbd5e3;--cm:#f2a5c2}
+body.proj .card{background:color-mix(in srgb,var(--k,var(--c)) 17%,#fff)}
+body.proj .card p,body.proj .ul{color:var(--text)}
+body.proj .enonce,body.proj .diagram,body.proj .corr,body.proj .mld,body.proj table.t,body.proj .tr-stage{box-shadow:0 0 0 2px var(--line)}
+body.proj .work{border-width:2px;border-color:var(--c)}
+body.proj .callout::before{opacity:1}
+body.proj .tag,body.proj .chips a small{font-weight:800}
+body.proj .pills button,body.proj .subnav button,body.proj .tabs button{color:var(--text)}
+body.proj .diagram svg line[stroke="#8b91a1"]{stroke:#4f5468;stroke-width:2}
+body.proj .diagram svg [opacity="0.28"]{opacity:.45}
+body.proj .m-ent .k-ent{background:#b9cdff}body.proj .m-ass .k-ass{background:#ffd29c}body.proj .m-card .k-card{background:#b6ecd0}
+body.proj .subnav::before{background:repeating-linear-gradient(90deg,var(--c) 0 6px,transparent 6px 12px);opacity:.5}
+body.proj #proj{background:var(--text);color:#fff}
+
+/* ================= Cadre fixe : barre en haut, boutons en bas, contenu entre les deux ================= */
+html,body{height:100%}
+body{display:flex;flex-direction:column;height:100vh;height:100dvh;overflow:hidden}
+nav.top{position:relative;flex:none}
+main{flex:1;min-height:0;overflow-y:auto;scrollbar-gutter:stable both-edges;overscroll-behavior:contain}
+.pager{position:relative;flex:none}
+footer{display:none}
+section.pg{min-height:0;padding:44px 0 40px}
+.npage .ntitle{margin-top:26px}
+.ex-grid.open .ex-left{top:12px;max-height:calc(100dvh - 190px)}
+/* couverture */
+header.hero.cover{min-height:100%;display:flex;align-items:center;padding:40px 0;background:var(--paper)}
+header.hero.cover .wrap{width:100%}
+
+/* ================= v5 : lisibilité (retours de projection) ================= */
+/* éléments actifs : fond blanc, anneau et texte de couleur */
+.pills button.cur,.subnav button.cur,.tabs button.on,
+body.proj .pills button.cur,body.proj .subnav button.cur,body.proj .tabs button.on{background:#fff;color:var(--c);font-weight:800;box-shadow:inset 0 0 0 2.5px var(--c)}
+.subnav button.cur,body.proj .subnav button.cur{box-shadow:inset 0 0 0 2.5px var(--c),0 0 0 5px #fff}
+nav .links a.active,body.proj nav .links a.active{background:#fff!important;color:var(--c,#3b4cc0);font-weight:800;box-shadow:inset 0 0 0 2px currentColor}
+body.proj .pills button.done,body.proj .subnav button.done{color:var(--c)}
+/* schéma relationnel : une ligne = une carte, avec de l'espace */
+.mld{display:grid;gap:8px;padding:10px;background:transparent;box-shadow:none}
+body.proj .mld{box-shadow:none}
+.mld .ln{background:#fff;box-shadow:0 0 0 1px var(--line);padding:10px 14px;font-size:16px}
+body.proj .mld .ln{box-shadow:0 0 0 2px var(--line)}
+.mld .ln.hid{display:none}
+.mld .ln.cur{background:var(--cs);box-shadow:inset 5px 0 0 var(--c),0 0 0 1px var(--cm)}
+.mld .ln .no{color:var(--muted);font-weight:600}
+/* tableaux de démonstration plus grands, en-tête clair */
+table.dt{font-size:19px;min-width:520px;margin:10px auto}
+table.dt th,table.dt td{padding:11px 20px}
+table.dt caption{background:var(--cs);color:var(--c);font-size:19px;padding:10px 16px;box-shadow:0 0 0 1.5px var(--text)}
+table.dt.capon caption{background:var(--c);color:#fff}
+.sqlline{font-family:var(--mono);font-size:18px;font-weight:600;margin-top:16px}
+.ana-text{font-size:19px}
+table.t{font-size:16.5px}
+table.t th,table.t td{padding:9px 14px}
+/* espaces entre les blocs */
+.grid + .box,.grid + .callout,.box + .callout,.callout + .box,.grid + .grid{margin-top:22px}
+.box{padding:22px}
+.tabs{gap:10px;margin:4px 0 16px}
+.grid{gap:18px}
+
+body.proj #proj{background:#fff;color:var(--text);font-weight:800;box-shadow:inset 0 0 0 2px var(--text)}
+table.dt caption{box-shadow:none;border-radius:14px 14px 0 0;border:1.5px solid var(--text);border-bottom:0}
+table.dt.capon caption{border-color:var(--c)}
+
+/* ================= v6 : boutons foncés en blanc, texte plus grand, marges réduites ================= */
+.btn.main,.pager .btn.main,.st-nav .btn.main,body.proj .btn.main,.reveal .btn{color:#fff!important;font-weight:700}
+.btn.main small,.pager .btn small{color:inherit;opacity:1;font-weight:600}
+.btn{font-size:17px;padding:11px 22px}
+.pager .btn{font-size:16px}
+.pager .btn small{font-size:16px}
+.pager .count{font-size:16px}
+nav .links a{font-size:16px}
+.tools button{font-size:14.5px}
+.where{font-size:15px}
+.pills button,.subnav button,.tabs button{font-size:15.5px}
+body{font-size:19.5px}
+.enonce{font-size:19.5px}
+.st-text{font-size:19px}
+.st-text h4{font-size:24px}
+.card p{font-size:18px}
+.callout{font-size:18.5px}
+.work{font-size:18px}
+.mld .ln{font-size:17px}
+.ex-grid.open .enonce{font-size:16.5px}
+.ex-grid.open .work{font-size:16px}
+.ex-grid.open .mld .ln{font-size:15.5px}
+.wrap{max-width:1320px;padding:0 20px}
+section.pg .wrap{max-width:1320px}
+section.pg.wide .wrap{max-width:1600px}
+.pager .wrap{max-width:1600px}
+
+.ul{font-size:18px}.ul li{margin:6px 0}
+#ex1List{font-size:18.5px}
+.ex-grid.open #ex1List{font-size:16px}
+.card .ex{font-size:14.5px}
+
+/* ================= v7 : espaces entre blocs + tableaux ================= */
+.npage > * + *:not(.ntitle){margin-top:24px}
+.npage .tabs{margin-bottom:6px}
+/* tableaux : moins hauts, plus aérés en largeur, en-tête de couleur */
+table.dt{font-size:18.5px;min-width:600px;margin:6px auto;border:0;border-collapse:separate;border-spacing:0;border-radius:18px;overflow:hidden;box-shadow:0 0 0 2px var(--cm),0 18px 40px -28px var(--c);background:#fff}
+table.dt caption{background:var(--c);color:#fff;border:0;border-radius:18px 18px 0 0;padding:9px 16px;font-size:18px;letter-spacing:.02em;box-shadow:0 0 0 2px var(--c)}
+table.dt.capon caption{background:var(--c);color:#fff;box-shadow:0 0 0 2px var(--c),0 0 0 6px var(--cm)}
+table.dt th,table.dt td{padding:8px 34px;border-top:1px solid var(--line)}
+table.dt th{background:var(--cs);color:var(--c);font-weight:800;border-top:0}
+table.dt tr:nth-child(odd) td{background:var(--paper)}
+table.dt th.pk{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:4px}
+table.dt td:first-child{font-weight:600}
+table.dt tr.hl td{background:var(--cm)}
+table.dt tr.add td{background:#c9f2d9}
+table.dt td.upd{background:#ffe1bd}
+table.dt tr.del td{background:#ffd9dd}
+table.dt td.dup{background:#ffe3e6}
+table.dt .hc,table.dt th.hc{background:#e3d9ff}
+.reds table.dt{min-width:0}
+.reds table.dt th,.reds table.dt td{padding:7px 22px}
+body.proj table.dt{box-shadow:0 0 0 2.5px var(--c)}
+
+/* en-tête des notions plus compact : plus de place pour le contenu */
+section.pg{padding-top:28px}
+#notions > .wrap > h2{font-size:32px;margin:6px 0 2px}
+#notions > .wrap > .lead{font-size:16.5px;margin-bottom:4px}
+#notions .subnav{margin:12px 0 2px}
+.npage .ntitle{margin:18px 0 16px}
+.npage > * + *:not(.ntitle){margin-top:20px}
+
+/* ================= v8 : tableaux sur toute la largeur du cadre ================= */
+table.dt{width:100%;min-width:0;margin:6px 0;table-layout:fixed}
+table.dt th,table.dt td{padding:9px 22px}
+.reds{flex-wrap:nowrap;gap:20px;align-items:flex-start}
+.reds > div{flex:1 1 0;min-width:0}
+.reds > div:first-child:last-child{flex:1}
+.reds table.dt th,.reds table.dt td{padding:8px 14px}
+@media(max-width:900px){.reds{flex-wrap:wrap}.reds > div{flex:1 1 100%}}
+
+table.dt tr td.dup,table.dt tr:nth-child(odd) td.dup{background:#ffe3e6}
+table.dt tr.hl td,table.dt tr.hl:nth-child(odd) td{background:var(--cm)}
+table.dt tr.add td,table.dt tr.add:nth-child(odd) td{background:#c9f2d9}
+table.dt tr td.upd,table.dt tr:nth-child(odd) td.upd{background:#ffe1bd}
+table.dt tr.del td,table.dt tr.del:nth-child(odd) td{background:#ffd9dd}
+table.dt tr td.hc,table.dt tr:nth-child(odd) td.hc{background:#e3d9ff}
+
+table.dt,body.proj table.dt{box-shadow:0 0 0 1.5px var(--cm)}
+
+/* tableau : aucune lumière autour, entité en violet */
+table.dt,body.proj table.dt{box-shadow:none;border:1px solid #dfe2ea}
+table.dt caption,table.dt.capon caption{background:#5b3fc4;color:#fff;box-shadow:none;border:1px solid #5b3fc4}
+table.dt th{background:#efebfd;color:#4a2fb0}
+table.dt tr.hl td,table.dt tr.hl:nth-child(odd) td{background:#ddd3fb}
+</style>
+</head>
+<body>
+
+<header class="hero">
+  <div class="wrap">
+    <div class="kicker">Introduction aux Bases de Données · Tronc Commun S1 · SupNum</div>
+    <h1>TD 1 : Modélisation</h1>
+    <p class="sub">Modèle entité‑association : lecture, conception et passage au relationnel.</p>
+    <div class="chips">
+      <a href="#notions" class="s-notions"><b class="bub">N</b><span><small>Rappel du cours</small>Notions</span></a>
+      <a href="#ex1" class="s-ex1"><b class="bub">1</b><span><small>Exercice 1</small>Lire un MCD</span></a>
+      <a href="#ex2" class="s-ex2"><b class="bub">2</b><span><small>Exercice 2</small>Bibliothèque</span></a>
+      <a href="#ex3" class="s-ex3"><b class="bub">3</b><span><small>Exercice 3</small>Hôpital régional</span></a>
+      <a href="#ex4" class="s-ex4"><b class="bub">4</b><span><small>Exercice 4</small>Attribution des terrains</span></a>
+    </div>
+    
+  </div>
+</header>
+
+<nav class="top">
+  <div class="wrap">
+    <div class="links" id="navlinks">
+      <a href="#notions" data-sec="notions">Notions</a>
+      <a href="#ex1" data-sec="ex1">Ex 1</a>
+      <a href="#ex2" data-sec="ex2">Ex 2</a>
+      <a href="#ex3" data-sec="ex3">Ex 3</a>
+      <a href="#ex4" data-sec="ex4">Ex 4</a>
+    </div>
+    <span class="where" id="where"><i></i><span></span></span><div class="tools"><button id="zOut">A−</button><button id="zIn">A+</button><button id="proj">Projecteur</button><button id="fs">Plein écran</button></div>
+  </div>
+  <div id="progress"></div>
+</nav>
+
+<main>
+
+
+
+<!-- ================= NOTIONS ================= -->
+<section id="notions" class="s-notions"><div class="wrap">
+  <span class="tag">Notions</span>
+  <h2>Rappel du cours</h2>
+  <p class="lead">Chapitre 1 (Introduction aux bases de données) et Chapitre 2 (Modélisation).</p>
+
+  <h3>1. Donnée et information</h3>
+  <div class="grid g2 vs2">
+    <div class="card" style="--k:#868e96"><h4>Donnée</h4><p>Valeur élémentaire <b>brute</b>, sans contexte.</p><div class="ex">Ali · 14 · Maths</div></div>
+    <div class="card" style="--k:#4c6ef5"><h4>Information</h4><p>Donnée(s) + <b>contexte</b> = un sens.</p><div class="ex">Ali a obtenu 14 en Maths.</div></div>
+  </div>
+  <div class="box di">
+    <div class="di-stage">
+      <div class="di-chips"><span class="chipd">Ali</span><span class="chipd">14</span><span class="chipd">Maths</span></div>
+      <div class="di-arrow">→</div>
+      <div class="di-sent" id="diSent"><span class="chipd">Ali</span> a obtenu <span class="chipd">14</span> en <span class="chipd">Maths</span>.</div>
+    </div>
+    <div class="di-lab"><span>Données brutes</span><span id="diLab2">Information</span></div>
+    <div style="text-align:center;margin-top:12px"><button class="btn main" id="diBtn">Ajouter le contexte</button></div>
+  </div>
+
+  <h3>2. La base de données</h3>
+  <div class="grid g2 vs2">
+    <div class="card" style="--k:#e8590c"><h4>Papiers et fichiers</h4>
+      <ul class="ul"><li><b>Redondance</b> : informations répétées</li><li><b>Recherche lente</b></li><li>Risque d'<b>incohérences</b></li></ul></div>
+    <div class="card" style="--k:#0ca678"><h4>Base de données</h4>
+      <ul class="ul"><li>Données <b>organisées</b> en tables <b>reliées</b></li><li>Chaque information enregistrée <b>une seule fois</b></li><li><b>Recherche rapide</b></li><li><b>Persistance</b> : données conservées</li></ul></div>
+  </div>
+  <div class="callout"><b>Définitions</b><b style="color:inherit">Base de données</b> : ensemble d'informations structurées, enregistrées de façon persistante. &nbsp;·&nbsp; <b style="color:inherit">SGBD</b> : logiciel qui gère la base (MySQL, Oracle, SQL Server…).</div>
+
+  <h3>3. CRUD : les 4 opérations sur les données</h3>
+  <div class="grid g4">
+    <div class="card crud" style="--k:#0ca678" data-op="C"><h4>Create</h4><p>Ajouter des données.</p><div class="ex"><code>INSERT</code></div></div>
+    <div class="card crud" style="--k:#4c6ef5" data-op="R"><h4>Read</h4><p>Lire, sans rien changer.</p><div class="ex"><code>SELECT</code></div></div>
+    <div class="card crud" style="--k:#f76707" data-op="U"><h4>Update</h4><p>Modifier une donnée existante.</p><div class="ex"><code>UPDATE</code></div></div>
+    <div class="card crud" style="--k:#e03131" data-op="D"><h4>Delete</h4><p>Supprimer définitivement.</p><div class="ex"><code>DELETE</code></div></div>
+  </div>
+  <div class="box">
+    <div class="tabs" style="margin-top:0" id="crudBtns"><button data-op="C">Create</button><button data-op="R">Read</button><button data-op="U">Update</button><button data-op="D">Delete</button><button data-op="0" class="ghost">Réinitialiser</button></div>
+    <div id="crudTable"></div>
+    <div class="sqlline" id="crudSql">&nbsp;</div>
+  </div>
+
+  <h3>4. Table, entité et attribut</h3>
+  <div class="grid g3">
+    <div class="card" style="--k:#4c6ef5"><h4>Entité</h4><p>Personne, objet ou concept décrit par des caractéristiques. Devient une <b>table</b>.</p><div class="ex">Etudiant, Professeur · Livre, Voiture · Matière, Département</div></div>
+    <div class="card" style="--k:#7048e8"><h4>Attribut</h4><p><b>Caractéristique</b> de l'entité. Devient une <b>colonne</b>.</p><div class="ex">nom, matricule, niveau, âge</div></div>
+    <div class="card" style="--k:#0ca678"><h4>Ligne</h4><p>Les informations d'<b>un seul</b> élément.</p><div class="ex">24001 · Ali · L1 · 18</div></div>
+  </div>
+  <div class="box">
+    <div class="tabs" style="margin-top:0" id="anaBtns"><button data-k="ent">Entité</button><button data-k="att">Attributs</button><button data-k="row">Une ligne</button><button data-k="pk">Clé primaire</button></div>
+    <div id="anaTable"></div>
+    <p class="ana-text" id="anaText">&nbsp;</p>
+  </div>
+
+  <h3>5. La clé primaire</h3>
+  <div class="grid g2">
+    <div class="card" style="--k:#0ca678"><h4>Clé primaire</h4><p>Attribut <b>unique</b> qui identifie chaque ligne. Jamais répété. <span class="pk">Souligné</span>.</p><div class="ex">matricule, code</div></div>
+    <div class="box" style="padding:14px">
+      <div class="tabs" style="margin:0 0 10px" id="pkBtns"><button data-k="nom">Chercher : nom = Ali</button><button data-k="mat">Chercher : matricule = 24012</button></div>
+      <div id="pkTable"></div>
+      <p class="ana-text" id="pkText" style="margin-bottom:0">&nbsp;</p>
+    </div>
+  </div>
+
+  <h3>6. Pourquoi plusieurs tables reliées ?</h3>
+  <div class="box">
+    <div class="tabs" style="margin-top:0" id="redBtns"><button data-k="one" class="on">Une seule table</button><button data-k="many">Tables reliées</button></div>
+    <div id="redStage"></div>
+    <p class="ana-text" id="redText"></p>
+  </div>
+
+  <h3>7. L'association</h3>
+  <div class="grid g2">
+    <div class="card" style="--k:#f76707"><h4>Association</h4><p>Relation entre des entités, exprimée par un <b>verbe</b>.</p><div class="ex">L'étudiant <b>étudie</b> une matière · Le professeur <b>enseigne</b> une matière · L'étudiant <b>appartient à</b> un département</div></div>
+    <div class="card" style="--k:#7048e8"><h4>Attribut d'une association</h4><p>Attribut qui dépend de <b>toutes</b> les entités liées.</p><div class="ex">note : dépend de l'étudiant et de la matière</div></div>
+  </div>
+  <div class="diagram" id="assoMcd"></div>
+
+  <h3>8. Les cardinalités (min, max)</h3>
+  <div class="grid g2">
+    <div class="callout" style="margin:0"><b>min : 0 ou 1</b>Combien de fois <b>au moins</b> ? 0 = optionnel, 1 = obligatoire.</div>
+    <div class="callout" style="margin:0"><b>max : 1 ou n</b>Combien de fois <b>au plus</b> ? On lit toujours <b>dans les deux sens</b>.</div>
+  </div>
+  <div class="tabs" id="occTabs"><button data-k="11" class="on">Un à un (1‑1)</button><button data-k="1n">Un à plusieurs (1‑n)</button><button data-k="nm">Plusieurs à plusieurs (n‑m)</button></div>
+  <div class="occ">
+    <div class="box"><div id="occMcd"></div><p id="occText" style="margin:10px 4px 0;font-size:17px"></p></div>
+    <div class="box" style="display:flex;flex-direction:column;justify-content:center"><div class="mld-title">Des occurrences possibles</div><div id="occInst"></div></div>
+  </div>
+
+  <h3>9. Du MCD au schéma relationnel</h3>
+  
+  <div class="tabs" id="trTabs"><button data-k="11" class="on">Un à un (1‑1)</button><button data-k="1n">Un à plusieurs (1‑n)</button><button data-k="nm">Plusieurs à plusieurs (n‑m)</button></div>
+  <div class="tr-stage" id="tr">
+    <div id="trMcd"></div>
+    <div class="tr-tables" id="trTables"></div>
+    <div class="tr-text" id="trText"></div>
+    <div class="st-nav"><button class="btn" id="trPrev">Précédent</button><button class="btn main" id="trPlay">▶ Lecture</button><button class="btn" id="trNext">Suivant</button><span class="count" id="trCount"></span></div>
+  </div>
+  <div class="grid g3" style="margin-top:16px">
+    <div class="card" style="--k:#4c6ef5"><h4>1‑1</h4><p>Clé étrangère dans la relation du côté <b>min = 1</b>.</p></div>
+    <div class="card" style="--k:#f76707"><h4>1‑n</h4><p>Clé étrangère dans la relation du côté <b>max = 1</b>.</p></div>
+    <div class="card" style="--k:#0ca678"><h4>n‑m</h4><p>Une <b>nouvelle relation</b> ; sa clé = les deux clés étrangères.</p></div>
+  </div>
+  <div class="callout"><b>Association ternaire</b>Une association qui relie trois entités devient une <b>nouvelle relation</b> ; sa clé est formée des clés étrangères des entités reliées.</div>
+</div></section>
+
+<!-- ================= EX 1 ================= -->
+<section id="ex1" class="s-ex1"><div class="wrap">
+  <div class="sec-head"><div><span class="tag">Exercice 1 · Lire un MCD</span><h2>Réservation de chambres d'hôtel</h2></div></div>
+  <div class="ex-grid">
+  <div class="ex-left">
+  <div class="enonce"><p>Une chaîne gère plusieurs hôtels dont les chambres peuvent être réservées par des clients. On considère le diagramme entité‑association suivant :</p></div>
+  <div class="diagram hide-open" id="ex1Mcd" style="margin-top:14px"></div>
+  <div class="work"><b>À partir de ce diagramme, répondre par Oui ou Non en justifiant :</b><ol id="ex1List" style="margin:8px 0 0;columns:2;column-gap:36px"></ol></div>
+  <div class="reveal"><button class="btn main" data-open="c1">Afficher la correction</button></div>
+  </div>
+  <div class="ex-right">
+  <div class="corr" id="c1"></div>
+  </div>
+  </div>
+</div></section>
+
+<!-- ================= EX 2 ================= -->
+<template id="en2">
+  <p>Une bibliothèque universitaire souhaite installer une base de données pour gérer ses livres et les emprunts de ses étudiants.</p>
+  <p>Chaque <span class="k-ent">étudiant</span> est identifié par son matricule ; on enregistre également son nom et son numéro de téléphone.</p>
+  <p>Chaque <span class="k-ent">livre</span> est identifié par son numéro ISBN, qui est unique. On conserve son titre et son année d'édition. Pour simplifier, on suppose que chaque livre <span class="k-ass">a</span> <span class="k-card">un seul auteur</span> et <span class="k-card">un seul éditeur</span>. On enregistre, pour chaque <span class="k-ent">auteur</span> et pour chaque <span class="k-ent">éditeur</span>, un numéro qui l'identifie et son nom. <span class="k-card">Un auteur ou un éditeur n'est enregistré que s'il a un livre</span> dans la bibliothèque.</p>
+  <p>Un étudiant <span class="k-ass">peut emprunter</span> <span class="k-card">plusieurs livres</span> en même temps. Pour chaque emprunt, on enregistre la date d'emprunt. Lorsque le livre est rendu, on enregistre la date de retour ; tant qu'il n'est pas rendu, cette date reste vide (<code>NULL</code>). Un étudiant peut emprunter <span class="k-card">plusieurs fois le même livre</span> à des dates différentes, et l'on a besoin de conserver l'historique complet des emprunts.</p>
+</template>
+<section id="ex2" class="s-ex2"><div class="wrap">
+  <div class="sec-head"><div><span class="tag">Exercice 2 · Énoncé vers MCD et MLD</span><h2>Gestion des emprunts d'une bibliothèque</h2></div></div>
+  <div class="ex-grid">
+  <div class="ex-left">
+  <div class="enonce" id="en2box" data-tpl="en2"></div><div class="legend" id="en2leg"></div>
+  <div class="work"><b>Travail demandé</b><ol style="margin:6px 0 0"><li>Donner le diagramme entité‑association (MCD), en précisant toutes les cardinalités.</li><li>Donner le schéma relationnel correspondant, en précisant toutes les clés primaires et toutes les clés étrangères.</li><li>Donner un exemple d'instance de cette base de données, comportant au moins un livre emprunté deux fois par le même étudiant et un livre non encore rendu.</li></ol></div>
+  <div class="reveal"><button class="btn main" data-open="c2">Afficher la correction</button></div>
+  </div>
+  <div class="ex-right">
+  <div class="corr" id="c2"></div>
+  </div>
+  </div>
+</div></section>
+
+<!-- ================= EX 3 ================= -->
+<template id="en3">
+  <p>L'hôpital régional tient encore ses registres sur papier et veut les remplacer par une base de données. Son organisation est la suivante.</p>
+  <p>L'hôpital comprend plusieurs <span class="k-ent">services</span>, chacun caractérisé par un numéro unique (<code>NOSER</code>) et un nom (<code>NOMS</code>). Un budget (<code>BUSER</code>) est attribué à chaque service. Chaque service <span class="k-ass">emploie</span> <span class="k-card">plusieurs médecins</span> (numéro unique <code>NOMED</code>, nom <code>NOMM</code>, spécialité <code>SPE</code>), mais un <span class="k-ent">médecin</span> appartient à <span class="k-card">un seul service</span>. <span class="k-ass">À la tête</span> de chaque service se trouve l'un des médecins de l'hôpital, <span class="k-card">un seul</span>.</p>
+  <p>Un service <span class="k-ass">dispose</span> de <span class="k-card">plusieurs chambres</span> (numéro unique <code>NOCH</code>, étage <code>ETAGE</code>) ; une <span class="k-ent">chambre</span> appartient à <span class="k-card">un seul service</span>.</p>
+  <p>Un <span class="k-ent">patient</span> (numéro unique <code>NOPAT</code>, nom <code>NOMP</code>, date de naissance <code>DATENAIS</code>) <span class="k-ass">est hospitalisé</span>, à un instant donné, dans <span class="k-card">une seule chambre</span> ; une chambre peut accueillir <span class="k-card">plusieurs patients</span>. Chaque patient <span class="k-ass">est suivi</span> par <span class="k-card">un médecin responsable</span>, et un médecin suit <span class="k-card">plusieurs patients</span>. Un patient peut aussi <span class="k-ass">recevoir</span> des <span class="k-ent">soins</span> (code unique <code>CODES</code>, libellé <code>LIBS</code>). Pour chaque soin donné, on retient la date et <span class="k-ass">le médecin qui l'a réalisé</span>.</p>
+</template>
+<section id="ex3" class="s-ex3"><div class="wrap">
+  <div class="sec-head"><div><span class="tag">Exercice 3 · Énoncé vers MCD et MLD</span><h2>Gestion d'un hôpital régional</h2></div></div>
+  <div class="ex-grid">
+  <div class="ex-left">
+  <div class="enonce" id="en3box" data-tpl="en3"></div><div class="legend" id="en3leg"></div>
+  <div class="work"><b>Travail demandé</b><ol style="margin:6px 0 0"><li>Donner le diagramme entité‑association (MCD), en précisant toutes les cardinalités.</li><li>Donner le schéma relationnel (MLD) correspondant, en précisant toutes les clés primaires et toutes les clés étrangères.</li><li>Réflexion : pourquoi la date d'un soin ne peut‑elle être un attribut ni de l'entité Patient, ni de l'entité Soin, ni de l'entité Médecin ?</li></ol></div>
+  <div class="reveal"><button class="btn main" data-open="c3">Afficher la correction</button></div>
+  </div>
+  <div class="ex-right">
+  <div class="corr" id="c3"></div>
+  </div>
+  </div>
+</div></section>
+
+<!-- ================= EX 4 ================= -->
+<section id="ex4" class="s-ex4"><div class="wrap">
+  <div class="sec-head"><div><span class="tag">Exercice 4 · Passage du MCD au MLD</span><h2>Attribution des terrains</h2></div></div>
+  <div class="ex-grid">
+  <div class="ex-left">
+  <div class="enonce"><p>La direction de l'urbanisme gère l'attribution des terrains dans les moughataas : les citoyens déposent des demandes, une commission les examine et attribue des lots, qui peuvent ensuite être payés, bornés, vendus ou contestés. Le modèle conceptuel des données (MCD) correspondant est donné ci‑dessous.</p></div>
+  <div class="diagram hide-open" id="ex4Mcd" style="margin-top:14px"></div>
+  <div class="work"><b>Travail demandé :</b> transformer ce MCD en modèle logique des données (MLD).</div>
+  <div class="reveal"><button class="btn main" data-open="c4">Afficher la correction</button></div>
+  </div>
+  <div class="ex-right">
+  <div class="corr" id="c4"></div>
+  </div>
+  </div>
+</div></section>
+
+</main>
+<div class="pager"><div class="wrap"><button class="btn" id="pgPrev"></button><span class="count" id="pgCount"></span><button class="btn main" id="pgNext"></button></div></div>
+
+<footer><div class="wrap">
+  <p class="lead" style="margin:0;font-size:14px">TD 1 : Modélisation · Introduction aux Bases de Données · Tronc Commun S1 · SupNum</p>
+</div></footer>
+
+<script>
+/* ================= Outils ================= */
+const NS='http://www.w3.org/2000/svg',cctx=document.createElement('canvas').getContext('2d');
+const $=s=>document.querySelector(s),$$=s=>[...document.querySelectorAll(s)];
+function tw(t,size=13,w=400){cctx.font=`${w} ${size}px "Plus Jakarta Sans", sans-serif`;return cctx.measureText(t).width;}
+function el(tag,a,p){const e=document.createElementNS(NS,tag);for(const k in a)e.setAttribute(k,a[k]);if(p)p.appendChild(e);return e;}
+function txt(p,x,y,s,o={}){const t=el('text',{x,y,'text-anchor':'middle','font-size':o.size||13,'font-family':'Plus Jakarta Sans, sans-serif','font-weight':o.weight||400,fill:o.fill||'#1e2230','dominant-baseline':'middle'},p);t.textContent=s;if(o.under)t.setAttribute('text-decoration','underline');return t;}
+const K=n=>({n,k:true}),DARK='#2a2f3d';
+const colorOf=elm=>getComputedStyle(elm).getPropertyValue('--c').trim()||'#4c6ef5';
+
+/* ================= Dessin MCD =================
+   opts : only (ids visibles), cards (bool), hl (ids + 'L<i>'), color */
+const DRAWN=new Map();
+function drawMCD(box,spec,opts={}){
+  DRAWN.set(box,[spec,opts]);box.innerHTML='';
+  const C=opts.color||colorOf(box);
+  const svg=el('svg',{viewBox:`0 0 ${spec.w} ${spec.h}`,width:spec.w},box);
+  const only=opts.only?new Set(opts.only):null,hl=new Set(opts.hl||[]),dim=hl.size>0,vis=id=>!only||only.has(id),S={};
+  spec.entities.forEach(e=>{const w=Math.max(tw(e.name,13.5,700),...e.attrs.map(a=>tw(a.n||a,13)))+34,h=40+e.attrs.length*19;S[e.id]={...e,t:'e',w,h,x0:e.x-w/2,y0:e.y-h/2};});
+  spec.assocs.forEach(a=>{const at=a.attrs||[];const wn=Math.max(tw(a.name,13,600),...at.map(s=>tw(s,12.5)));S[a.id]={...a,t:'a',rx:wn/2+20,ry:at.length?20+at.length*9:18};});
+  const gL=el('g',{},svg),gS=el('g',{},svg),gC=el('g',{},svg);
+  spec.links.forEach((l,i)=>{
+    if(!vis(l.e)||!vis(l.a))return;
+    const E=S[l.e],A=S[l.a],on=hl.has('L'+i);
+    el('line',{x1:E.x,y1:E.y,x2:A.x,y2:A.y,stroke:on?C:'#8b91a1','stroke-width':on?3:1.4,opacity:dim&&!on?.28:1},gL);
+    if(opts.cards===false)return;
+    const dx=A.x-E.x,dy=A.y-E.y,s=Math.min(dx?E.w/2/Math.abs(dx):1e9,dy?E.h/2/Math.abs(dy):1e9),L=Math.hypot(dx,dy),ux=dx/L,uy=dy/L,off=l.off??12;
+    const px=E.x+dx*s+ux*20-uy*off,py=E.y+dy*s+uy*20+ux*off,lw=tw(l.card,12.5,700)+12,g=el('g',{opacity:dim&&!on?.28:1},gC);
+    el('rect',{x:px-lw/2,y:py-10,width:lw,height:20,rx:6,fill:on?C:'#fff',stroke:on?C:'#cfd4e2'},g);
+    txt(g,px,py+1,l.card,{size:12.5,weight:700,fill:on?'#fff':C});
+  });
+  Object.values(S).forEach(s=>{
+    if(!vis(s.id))return;const on=hl.has(s.id),g=el('g',{opacity:dim&&!on?.28:1},gS);
+    if(s.t==='e'){const c=on?C:DARK;
+      el('rect',{x:s.x0,y:s.y0,width:s.w,height:s.h,rx:8,fill:'#fff',stroke:c,'stroke-width':on?2.4:1.5},g);
+      el('path',{d:`M${s.x0} ${s.y0+8} a8 8 0 0 1 8 -8 h${s.w-16} a8 8 0 0 1 8 8 v20 h${-s.w} z`,fill:c},g);
+      txt(g,s.x,s.y0+15,s.name,{size:13.5,weight:700,fill:'#fff'});
+      s.attrs.forEach((a,i)=>txt(g,s.x,s.y0+40+i*19,a.n||a,{under:!!a.k,weight:a.k?700:400,fill:a.k?'#111':'#3d4252'}));
+    }else{
+      el('ellipse',{cx:s.x,cy:s.y,rx:s.rx,ry:s.ry,fill:'#fff'},g);el('ellipse',{cx:s.x,cy:s.y,rx:s.rx,ry:s.ry,fill:on?C+'1a':'#fff',stroke:C,'stroke-width':on?2.8:1.6},g);
+      const at=s.attrs||[],top=s.y-at.length*9;txt(g,s.x,top,s.name,{weight:700,fill:C});
+      at.forEach((a,i)=>txt(g,s.x,top+17+i*16,a,{size:12.5,fill:'#3d4252'}));
+    }
+  });
+}
+
+/* ================= Diagrammes ================= */
+const SPECS={
+ EX1:{w:900,h:230,
+  entities:[{id:'C',name:'Client',x:90,y:80,attrs:[K('numero'),'nom','prenom']},{id:'R',name:'Reservation',x:330,y:80,attrs:[K('numero'),'dateArrivee','dateDepart']},
+            {id:'T',name:'Chambre',x:570,y:80,attrs:[K('numero'),'prix']},{id:'X',name:'Hotel',x:810,y:80,attrs:[K('numero'),'nom','adresse']}],
+  assocs:[{id:'a1',name:'EFFECTUE',x:210,y:180},{id:'a2',name:'CONCERNE',x:450,y:180},{id:'a3',name:'APPARTIENT_A',x:690,y:180}],
+  links:[{e:'C',a:'a1',card:'0,n',off:-16},{e:'R',a:'a1',card:'1,1',off:16},{e:'R',a:'a2',card:'1,1',off:-16},{e:'T',a:'a2',card:'0,n',off:16},{e:'T',a:'a3',card:'1,1',off:-16},{e:'X',a:'a3',card:'1,n',off:16}]},
+ EX2:{w:900,h:400,
+  entities:[{id:'A',name:'Auteur',x:105,y:80,attrs:[K('numAuteur'),'nom']},{id:'L',name:'Livre',x:470,y:80,attrs:[K('ISBN'),'titre','anneeEdition']},
+            {id:'D',name:'Editeur',x:820,y:80,attrs:[K('numEditeur'),'nom']},{id:'E',name:'Etudiant',x:470,y:340,attrs:[K('matricule'),'nom','tel']}],
+  assocs:[{id:'ec',name:'ECRIT',x:285,y:80},{id:'ed',name:'EDITE',x:650,y:80},{id:'em',name:'EMPRUNTE',x:470,y:215,attrs:['dateEmprunt','dateRetour']}],
+  links:[{e:'A',a:'ec',card:'1,n',off:-16},{e:'L',a:'ec',card:'1,1',off:16},{e:'L',a:'ed',card:'1,1',off:-16},{e:'D',a:'ed',card:'1,n',off:16},{e:'L',a:'em',card:'0,n',off:-26},{e:'E',a:'em',card:'0,n',off:26}]},
+ EX3:{w:960,h:560,
+  entities:[{id:'S',name:'Service',x:120,y:95,attrs:[K('NOSER'),'NOMS','BUSER']},{id:'M',name:'Medecin',x:830,y:95,attrs:[K('NOMED'),'NOMM','SPE']},
+            {id:'C',name:'Chambre',x:120,y:375,attrs:[K('NOCH'),'ETAGE']},{id:'P',name:'Patient',x:470,y:375,attrs:[K('NOPAT'),'NOMP','DATENAIS']},{id:'So',name:'Soin',x:880,y:490,attrs:[K('CODES'),'LIBS']}],
+  assocs:[{id:'dir',name:'DIRIGE',x:475,y:40},{id:'emp',name:'EMPLOIE',x:475,y:150},{id:'dis',name:'DISPOSE',x:120,y:235},{id:'occ',name:'OCCUPE',x:295,y:375},
+          {id:'sui',name:'SUIT',x:650,y:260},{id:'adm',name:'ADMINISTRE',x:670,y:490,attrs:['DATEHEURE']}],
+  links:[{e:'S',a:'dir',card:'1,1',off:-16},{e:'M',a:'dir',card:'0,1',off:16},{e:'S',a:'emp',card:'0,n',off:16},{e:'M',a:'emp',card:'1,1',off:-16},
+         {e:'S',a:'dis',card:'1,n',off:-24},{e:'C',a:'dis',card:'1,1',off:24},{e:'C',a:'occ',card:'0,n',off:-16},{e:'P',a:'occ',card:'0,1',off:16},
+         {e:'P',a:'sui',card:'1,1',off:-18},{e:'M',a:'sui',card:'0,n',off:18},{e:'P',a:'adm',card:'0,n',off:-18},{e:'M',a:'adm',card:'0,n',off:-20},{e:'So',a:'adm',card:'0,n',off:-16}]},
+ EX4:{w:1320,h:870,
+  entities:[{id:'Mo',name:'Moughataa',x:110,y:85,attrs:[K('idMoughataa'),'nomMoughataa']},{id:'W',name:'Wilaya',x:560,y:85,attrs:[K('idWilaya'),'nomWilaya']},
+            {id:'Ci',name:'Citoyen',x:1200,y:300,attrs:[K('NNI'),'nom','prénom','téléphone','adresse']},{id:'Lt',name:'Lotissement',x:110,y:370,attrs:[K('idLotissement'),'nomLotissement','dateCréation']},
+            {id:'Lo',name:'Lot',x:420,y:545,attrs:[K('idLot'),'numéroLot','superficie','usage','statut']},{id:'Pa',name:'Paiement',x:110,y:600,attrs:[K('idPaiement'),'datePaiement','montant','mode']},
+            {id:'G',name:'Géomètre',x:110,y:790,attrs:[K('idGéomètre'),'nom','prénom','téléphone']},{id:'Da',name:'Date',x:470,y:800,attrs:[K('dateBornage')]},
+            {id:'Me',name:'Membre',x:400,y:290,attrs:[K('idMembre'),'nom','prénom','fonction']},{id:'De',name:'Demande',x:720,y:330,attrs:[K('idDemande'),'dateDépôt','usageDemandé','état']},
+            {id:'Se',name:'Session',x:1010,y:460,attrs:[K('idSession'),'dateSession','lieu']},{id:'Ce',name:'Cession',x:850,y:590,attrs:[K('idCession'),'dateCession','prix']},
+            {id:'Li',name:'Litige',x:850,y:790,attrs:[K('idLitige'),'dateOuverture','motif','décision']}],
+  assocs:[{id:'app',name:'APPARTENIR',x:335,y:85},{id:'nai',name:'NAÎTRE_DANS',x:900,y:60},{id:'res',name:'RÉSIDER_DANS',x:880,y:170},
+          {id:'sit',name:'SITUER',x:110,y:230},{id:'com',name:'COMPOSER',x:255,y:470},{id:'reg',name:'RÉGLER',x:255,y:600},
+          {id:'bor',name:'BORNER',x:290,y:720,attrs:['observations']},{id:'att',name:'ATTRIBUER',x:575,y:450,attrs:['dateAttribution','numéroPermis']},
+          {id:'avi',name:'DONNER_AVIS',x:565,y:250,attrs:['avis','commentaire']},{id:'dep',name:'DÉPOSER',x:990,y:310},{id:'exa',name:'EXAMINER',x:850,y:420},
+          {id:'ced',name:'CÉDER',x:1120,y:520},{id:'acq',name:'ACQUÉRIR',x:1110,y:640},{id:'por',name:'PORTER_SUR',x:640,y:590},
+          {id:'con',name:'CONCERNER',x:640,y:700},{id:'imp',name:'IMPLIQUER',x:1250,y:730,attrs:['rôle']}],
+  links:[{e:'Mo',a:'app',card:'1,1',off:-16},{e:'W',a:'app',card:'1,n',off:16},
+         {e:'Ci',a:'nai',card:'1,1',off:-16},{e:'W',a:'nai',card:'0,n',off:-16},{e:'Ci',a:'res',card:'1,1',off:16},{e:'W',a:'res',card:'0,n',off:16},
+         {e:'Mo',a:'sit',card:'0,n',off:-22},{e:'Lt',a:'sit',card:'1,1',off:22},{e:'Lt',a:'com',card:'1,n',off:-16},{e:'Lo',a:'com',card:'1,1',off:16},
+         {e:'Pa',a:'reg',card:'1,1',off:-16},{e:'Lo',a:'reg',card:'0,n',off:16},
+         {e:'G',a:'bor',card:'0,n',off:-16},{e:'Lo',a:'bor',card:'0,n',off:-18},{e:'Da',a:'bor',card:'1,n',off:16},
+         {e:'Lo',a:'att',card:'0,1',off:-16},{e:'De',a:'att',card:'0,1',off:16},
+         {e:'Me',a:'avi',card:'0,n',off:-16},{e:'De',a:'avi',card:'0,n',off:16},
+         {e:'Ci',a:'dep',card:'0,n',off:-16},{e:'De',a:'dep',card:'1,1',off:16},
+         {e:'De',a:'exa',card:'0,1',off:16},{e:'Se',a:'exa',card:'1,n',off:-16},
+         {e:'Ci',a:'ced',card:'0,n',off:-16},{e:'Ce',a:'ced',card:'1,1',off:16},{e:'Ci',a:'acq',card:'0,n',off:16},{e:'Ce',a:'acq',card:'1,1',off:-16},
+         {e:'Ce',a:'por',card:'1,1',off:16},{e:'Lo',a:'por',card:'0,n',off:-16},{e:'Li',a:'con',card:'1,1',off:16},{e:'Lo',a:'con',card:'0,n',off:-16},
+         {e:'Ci',a:'imp',card:'0,n',off:-16},{e:'Li',a:'imp',card:'2,n',off:16}]}
+};
+
+/* ================= Énoncés (modèles) ================= */
+function fillTpl(target,id,marks){target.innerHTML='';target.appendChild(document.getElementById(id).content.cloneNode(true));
+  target.classList.remove('m-ent','m-ass','m-card');(marks||[]).forEach(m=>target.classList.add('m-'+m));}
+$$('[data-tpl]').forEach(d=>fillTpl(d,d.dataset.tpl));
+
+/* ================= Minuteurs ================= */
+$$('.timer').forEach(t=>{
+  let total=+t.dataset.min*60,left=total,id=null;
+  t.innerHTML=`<span class="clock"></span>${[5,10,15].map(m=>`<button data-m="${m}">${m} min</button>`).join('')}<button class="go">Démarrer</button><button data-r title="Réinitialiser">↺</button>`;
+  const clock=t.querySelector('.clock'),go=t.querySelector('.go');
+  const show=()=>{const a=Math.abs(left);clock.textContent=(left<0?'+':'')+String(Math.floor(a/60)).padStart(2,'0')+':'+String(a%60).padStart(2,'0');
+    t.classList.toggle('over',left<=0);t.querySelectorAll('[data-m]').forEach(b=>b.classList.toggle('sel',+b.dataset.m*60===total));};
+  const stop=()=>{clearInterval(id);id=null;};
+  go.onclick=()=>{if(id){stop();go.textContent='Reprendre';}else{id=setInterval(()=>{left--;show();},1000);go.textContent='Pause';}};
+  t.querySelector('[data-r]').onclick=()=>{stop();left=total;go.textContent='Démarrer';show();};
+  t.querySelectorAll('[data-m]').forEach(b=>b.onclick=()=>{stop();total=left=+b.dataset.m*60;go.textContent='Démarrer';show();});
+  show();
+});
+
+/* ================= Correction pas à pas =================
+   cfg : spec, steps[{title,short,html,view,mark,side,mld,mldHl,noDiagram}], mld[{html,hl}], tpl */
+function Stepper(root,cfg){
+  root.innerHTML=`<div class="pills"></div><div class="diagram"></div>
+    <div class="st-bottom"><div class="st-text"></div><div class="st-side"></div></div>
+    <div class="st-nav"><button class="btn" data-p>Précédent</button><button class="btn main" data-play>▶ Lecture</button><button class="btn" data-n>Suivant</button><span class="count"></span></div>`;
+  const pills=root.querySelector('.pills'),dia=root.querySelector('.diagram'),bottom=root.querySelector('.st-bottom'),
+        text=root.querySelector('.st-text'),side=root.querySelector('.st-side'),P=root.querySelector('[data-p]'),N=root.querySelector('[data-n]'),
+        play=root.querySelector('[data-play]'),count=root.querySelector('.count'),steps=cfg.steps;
+  let i=0,timer=null;
+  pills.innerHTML=steps.map((s,k)=>`<button>${s.short||k+1}</button>`).join('');
+  pills.querySelectorAll('button').forEach((b,k)=>b.onclick=()=>{stopPlay();go(k);});
+  function sideHTML(st){
+    if(cfg.enonce){const e=cfg.enonce;e.classList.remove('m-ent','m-ass','m-card');(st.mark||[]).forEach(m=>e.classList.add('m-'+m));
+      if(cfg.legend)cfg.legend.innerHTML=(st.mark||[]).map(m=>({ent:'<span><i style="background:#d0ebff"></i>Entités</span>',ass:'<span><i style="background:#ffe8cc"></i>Associations</span>',card:'<span><i style="background:#d3f9d8"></i>Cardinalités</span>'})[m]).join('');}
+    if(st.mld!==undefined&&cfg.leftMld){const L=cfg.leftMld;L.classList.add('lefthl');
+      L.querySelectorAll('.ln').forEach((ln,k)=>{ln.classList.toggle('cur',k===st.mldHl);ln.onclick=()=>{const on=ln.classList.contains('cur');
+        L.querySelectorAll('.ln').forEach(x=>x.classList.remove('cur'));if(!on)ln.classList.add('cur');
+        drawMCD(dia,cfg.spec,{...(st.view||{}),hl:on?[]:cfg.mld[k].hl});};});
+      side.innerHTML=st.sideNote||'';return !!st.sideNote;}
+    if(st.mld!==undefined){
+      side.innerHTML=`<div class="mld-title">${cfg.mldTitle||'Schéma relationnel'}</div><div class="mld click">${cfg.mld.map((m,k)=>`<div class="ln ${k>=st.mld?'hid':''} ${(Array.isArray(st.mldHl)?st.mldHl.includes(k):k===st.mldHl)?'cur':''}" data-k="${k}"><span class="no">${k+1}</span><span>${m.html}</span></div>`).join('')}</div>${st.sideNote||''}`;
+      side.querySelectorAll('.ln').forEach(ln=>ln.onclick=()=>{const k=+ln.dataset.k,on=ln.classList.contains('cur');
+        side.querySelectorAll('.ln').forEach(x=>x.classList.remove('cur'));if(!on)ln.classList.add('cur');
+        drawMCD(dia,cfg.spec,{...(st.view||{}),hl:on?[]:cfg.mld[k].hl});});
+      return true;}
+    side.innerHTML='';return false;}
+  function go(k){
+    i=k;const st=steps[i];
+    dia.style.display=st.noDiagram?'none':'';if(!st.noDiagram)drawMCD(dia,cfg.spec,st.view||{});
+    text.innerHTML=`<h4>${st.title}</h4>${st.html}`;text.style.animation='none';void text.offsetWidth;text.style.animation='';
+    bottom.classList.toggle('one',!sideHTML(st));
+    pills.querySelectorAll('button').forEach((b,j)=>b.className=j<i?'done':j===i?'cur':'');
+    P.disabled=i===0;N.disabled=i===steps.length-1;count.textContent=`Étape ${i+1} / ${steps.length}`;
+  }
+  function stopPlay(){clearInterval(timer);timer=null;play.textContent='▶ Lecture';}
+  function clear(){stopPlay();if(cfg.enonce)cfg.enonce.classList.remove('m-ent','m-ass','m-card');if(cfg.legend)cfg.legend.innerHTML='';
+    if(cfg.leftMld){cfg.leftMld.classList.remove('lefthl');cfg.leftMld.querySelectorAll('.ln').forEach(x=>{x.classList.remove('cur');x.onclick=null;});}}
+  play.onclick=()=>{if(timer){stopPlay();return;}if(i===steps.length-1)go(0);play.textContent='⏸ Pause';
+    timer=setInterval(()=>{if(i<steps.length-1)go(i+1);else stopPlay();},cfg.delay||4500);};
+  P.onclick=()=>{stopPlay();if(i>0)go(i-1);};N.onclick=()=>{stopPlay();if(i<steps.length-1)go(i+1);};
+  return {start:()=>go(0),stop:clear};
+}
+const CORR={};
+$$('[data-open]').forEach(b=>b.onclick=()=>{
+  const id=b.dataset.open,c=document.getElementById(id),open=c.classList.toggle('show');
+  const label=b.dataset.label||(b.dataset.label=b.textContent);
+  b.textContent=open?'Masquer la correction':label;
+  const g=c.closest('.ex-grid'),sec=c.closest('section');if(g)g.classList.toggle('open',open);if(sec)sec.classList.toggle('wide',open);
+  if(CORR[id]){if(open)CORR[id].start();else CORR[id].stop();}
+  if(open)setTimeout(()=>sec.scrollIntoView({behavior:'smooth',block:'start'}),60);
+});
+
+/* ================= NOTIONS : nouveaux blocs ================= */
+function renderTable(box,o){
+  const cols=o.cols,rows=o.rows;
+  box.innerHTML=`<table class="dt ${o.capOn?'capon':''}"><caption>${o.name}</caption><tr>${cols.map((c,j)=>`<th class="${(j===o.pk||(o.pks&&o.pks.includes(j)))?'pk':''} ${o.hc&&o.hc.includes(j)?'hc':''}">${c}</th>`).join('')}</tr>
+  ${rows.map((r,i)=>`<tr class="${(o.rowCls&&o.rowCls[i])||''}">${r.map((v,j)=>`<td class="${(o.cellCls&&o.cellCls[i+','+j])||''} ${o.hc&&o.hc.includes(j)?'hc':''}">${v}</td>`).join('')}</tr>`).join('')}</table>`;
+}
+/* donnée -> information */
+$('#diBtn').onclick=()=>{const d=$('.di'),on=d.classList.toggle('on');$('#diBtn').textContent=on?'Retirer le contexte':'Ajouter le contexte';};
+/* CRUD */
+const CR0=[['24001','Ali','L1','18'],['24002','Mariem','L1','19'],['24003','Sidi','L1','18']];
+const CRCOLS=['matricule','nom','niveau','age'];
+let crRows,crState;
+function crReset(){crRows=CR0.map(r=>[...r]);crState={};renderTable($('#crudTable'),{name:'Etudiant',cols:CRCOLS,rows:crRows,pk:0});$('#crudSql').innerHTML='&nbsp;';$$('#crudBtns button').forEach(b=>b.classList.remove('on'));}
+const CROPS={
+  C(){if(!crRows.find(r=>r[0]==='24004'))crRows.push(['24004','Aicha','L1','18']);const i=crRows.findIndex(r=>r[0]==='24004');
+      renderTable($('#crudTable'),{name:'Etudiant',cols:CRCOLS,rows:crRows,pk:0,rowCls:{[i]:'add'}});
+      return "INSERT INTO Etudiant VALUES (24004, 'Aicha', 'L1', 18)";},
+  R(){const rc={};crRows.forEach((r,i)=>{if(r[3]==='18')rc[i]='hl';});renderTable($('#crudTable'),{name:'Etudiant',cols:CRCOLS,rows:crRows,pk:0,rowCls:rc});
+      return "SELECT * FROM Etudiant WHERE age = 18";},
+  U(){const i=crRows.findIndex(r=>r[1]==='Sidi');if(i<0)return '';crRows[i][2]='L2';renderTable($('#crudTable'),{name:'Etudiant',cols:CRCOLS,rows:crRows,pk:0,cellCls:{[i+',2']:'upd'}});
+      return "UPDATE Etudiant SET niveau = 'L2' WHERE matricule = 24003";},
+  D(){const i=crRows.findIndex(r=>r[1]==='Mariem');if(i<0)return '';renderTable($('#crudTable'),{name:'Etudiant',cols:CRCOLS,rows:crRows,pk:0,rowCls:{[i]:'del'}});
+      setTimeout(()=>{crRows.splice(i,1);renderTable($('#crudTable'),{name:'Etudiant',cols:CRCOLS,rows:crRows,pk:0});},1300);
+      return "DELETE FROM Etudiant WHERE matricule = 24002";}
+};
+$$('#crudBtns button').forEach(b=>b.onclick=()=>{if(b.dataset.op==='0'){crReset();return;}
+  $$('#crudBtns button').forEach(x=>x.classList.toggle('on',x===b));$('#crudSql').textContent=CROPS[b.dataset.op]();});
+$$('.crud').forEach(c=>{c.style.cursor='pointer';c.onclick=()=>$(`#crudBtns button[data-op="${c.dataset.op}"]`).click();});
+crReset();
+/* anatomie d'une table */
+const ANA_ROWS=[['24001','Ali','L1','18'],['24012','Ali','L2','20'],['24002','Mariem','L1','19'],['24003','Sidi','L1','18']];
+const ANA={
+  ent:{o:{capOn:true},t:'<b>Entité</b> → nom de la table'},
+  att:{o:{hc:[0,1,2,3]},t:'<b>Attributs</b> → colonnes'},
+  row:{o:{rowCls:{0:'hl'}},t:'<b>Ligne</b> → un étudiant'},
+  pk:{o:{hc:[0]},t:'<b>Clé primaire</b> → valeurs uniques'}
+};
+function drawAna(k){renderTable($('#anaTable'),{name:'Etudiant',cols:CRCOLS,rows:ANA_ROWS,pk:0,...(k?ANA[k].o:{})});$('#anaText').innerHTML=k?ANA[k].t:'&nbsp;';
+  $$('#anaBtns button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));}
+$$('#anaBtns button').forEach(b=>b.onclick=()=>drawAna(b.dataset.k));drawAna(null);
+/* recherche par nom / par clé */
+function drawPk(k){const rc={};if(k==='nom'){rc[0]='hl';rc[1]='hl';}if(k==='mat')rc[1]='hl';
+  renderTable($('#pkTable'),{name:'Etudiant',cols:CRCOLS,rows:ANA_ROWS,pk:0,rowCls:rc});
+  $('#pkText').innerHTML=k==='nom'?'<b>2 résultats</b>':k==='mat'?'<b>1 seul résultat</b>':'&nbsp;';
+  $$('#pkBtns button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));}
+$$('#pkBtns button').forEach(b=>b.onclick=()=>drawPk(b.dataset.k));drawPk(null);
+/* redondance */
+function drawRed(k){const st=$('#redStage');
+  if(k==='one'){
+    const rows=[['24001','Ali','L1','Maths','14'],['24001','Ali','L1','BD','12'],['24001','Ali','L1','Algo','15'],['24002','Mariem','L1','Maths','16'],['24002','Mariem','L1','BD','13']];
+    const cc={};[1,2,4].forEach(i=>{cc[i+',0']='dup';cc[i+',1']='dup';cc[i+',2']='dup';});
+    st.innerHTML='<div class="reds"><div id="redOne"></div></div>';
+    renderTable($('#redOne'),{name:'EtudiantNotes',cols:['matricule','nom','niveau','matiere','note'],rows,cellCls:cc});
+    $('#redText').innerHTML='<b style="color:#c92a2a">Redondance</b> : informations répétées';
+  }else{
+    st.innerHTML='<div class="reds"><div id="r1"></div><div id="r3"></div><div id="r2"></div></div>';
+    renderTable($('#r1'),{name:'Etudiant',cols:['matricule','nom','niveau'],rows:[['24001','Ali','L1'],['24002','Mariem','L1']],pk:0});
+    renderTable($('#r2'),{name:'Matiere',cols:['code','intitule'],rows:[['M1','Maths'],['M2','BD'],['M3','Algo']],pk:0});
+    renderTable($('#r3'),{name:'Note',pks:[0,1],cols:['matricule#','code#','note'],rows:[['24001','M1','14'],['24001','M2','12'],['24001','M3','15'],['24002','M1','16'],['24002','M2','13']],hc:[0,1]});
+    $('#redText').innerHTML='Chaque information <b>une seule fois</b>, tables reliées par les <b>clés</b>';
+  }
+  $$('#redBtns button').forEach(b=>b.classList.toggle('on',b.dataset.k===k));}
+$$('#redBtns button').forEach(b=>b.onclick=()=>drawRed(b.dataset.k));drawRed('one');
+/* associations */
+drawMCD($('#assoMcd'),{w:900,h:200,
+  entities:[{id:'D',name:'Departement',x:100,y:100,attrs:[K('code'),'nom']},{id:'E',name:'Etudiant',x:340,y:100,attrs:[K('matricule'),'nom']},
+            {id:'M',name:'Matiere',x:600,y:100,attrs:[K('code'),'intitule']},{id:'P',name:'Professeur',x:820,y:100,attrs:[K('numero'),'nom']}],
+  assocs:[{id:'ap',name:'appartient_a',x:220,y:100},{id:'et',name:'etudie',x:470,y:100,attrs:['note']},{id:'en',name:'enseigne',x:710,y:100}],
+  links:[{e:'E',a:'ap'},{e:'D',a:'ap'},{e:'E',a:'et'},{e:'M',a:'et'},{e:'P',a:'en'},{e:'M',a:'en'}]},{cards:false});
+
+/* ================= NOTIONS : occurrences ================= */
+const OCC={
+  '11':{mcd:{w:620,h:150,entities:[{id:'A',name:'Employe',x:110,y:75,attrs:[K('numero'),'nom','adresse']},{id:'B',name:'Departement',x:510,y:75,attrs:[K('code'),'nom']}],assocs:[{id:'R',name:'dirige',x:310,y:75}],links:[{e:'A',a:'R',card:'0,1',off:-14},{e:'B',a:'R',card:'1,1',off:14}]},
+    text:'Un employé dirige <b>au plus un</b> département (0,1 : e3 n\'en dirige aucun). Un département est dirigé par <b>exactement un</b> employé (1,1).',
+    left:['e1','e2','e3','e4'],right:['d1','d2','d3'],pairs:[[0,0],[1,1],[3,2]]},
+  '1n':{mcd:{w:620,h:150,entities:[{id:'A',name:'Personne',x:110,y:75,attrs:[K('numero'),'nom','tel']},{id:'B',name:'Voiture',x:510,y:75,attrs:[K('matricule'),'marque']}],assocs:[{id:'R',name:'possede',x:310,y:75}],links:[{e:'A',a:'R',card:'0,n',off:-14},{e:'B',a:'R',card:'1,1',off:14}]},
+    text:'Une personne possède <b>0 ou plusieurs</b> voitures (p2 n\'en a aucune). Une voiture appartient à <b>une seule</b> personne.',
+    left:['p1','p2','p3'],right:['v1','v2','v3','v4'],pairs:[[0,0],[0,1],[2,2],[2,3]]},
+  'nm':{mcd:{w:620,h:150,entities:[{id:'A',name:'Etudiant',x:110,y:75,attrs:[K('numero'),'nom','tel']},{id:'B',name:'Matiere',x:510,y:75,attrs:[K('code'),'nom']}],assocs:[{id:'R',name:'etudie',x:310,y:75,attrs:['note']}],links:[{e:'A',a:'R',card:'1,n',off:-16},{e:'B',a:'R',card:'1,n',off:16}]},
+    text:'Un étudiant étudie <b>plusieurs</b> matières ; une matière est étudiée par <b>plusieurs</b> étudiants.',
+    left:['e1','e2','e3'],right:['m1','m2','m3'],pairs:[[0,0],[0,1],[1,0],[1,2],[2,1]]}
+};
+let occK='11';
+function drawOcc(){const c=OCC[occK];drawMCD($('#occMcd'),c.mcd);$('#occText').innerHTML=c.text;
+  const box=$('#occInst');box.innerHTML='';const n=Math.max(c.left.length,c.right.length),h=40+n*34;
+  const svg=el('svg',{viewBox:`0 0 320 ${h}`,width:320,style:'display:block;margin:0 auto;max-width:100%'},box),C=colorOf(box);
+  const ly=i=>30+i*34+(n-c.left.length)*17,ry=i=>30+i*34+(n-c.right.length)*17;
+  el('ellipse',{cx:65,cy:h/2,rx:44,ry:h/2-6,fill:'#edf2ff',stroke:'#bac8ff'},svg);el('ellipse',{cx:255,cy:h/2,rx:44,ry:h/2-6,fill:'#fff4e6',stroke:'#ffd8a8'},svg);
+  c.pairs.forEach(([a,b],i)=>{const l=el('line',{x1:84,y1:ly(a),x2:236,y2:ry(b),stroke:C,'stroke-width':2,opacity:0},svg);l.animate([{opacity:0},{opacity:1}],{duration:400,delay:i*220,fill:'forwards'});});
+  c.left.forEach((s,i)=>{el('circle',{cx:84,cy:ly(i),r:4.5,fill:DARK},svg);txt(svg,60,ly(i),s,{weight:600,size:14});});
+  c.right.forEach((s,i)=>{el('circle',{cx:236,cy:ry(i),r:4.5,fill:DARK},svg);txt(svg,260,ry(i),s,{weight:600,size:14});});
+  $$('#occTabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===occK));}
+$$('#occTabs button').forEach(b=>b.onclick=()=>{occK=b.dataset.k;drawOcc();});
+
+/* ================= NOTIONS : transformateur animé ================= */
+const TR={
+  '11':{mcd:OCC['11'].mcd,
+    tables:[{id:'A',name:'Employe',cols:['numero','nom','adresse'],at:1},{id:'B',name:'Departement',cols:['code','nom'],at:1,fk:[{label:'numEmp#',from:'A',at:2}]}],
+    text:['Le MCD : une association <b>1‑1</b> « dirige ».','Étape 1 : chaque <b>entité</b> devient une <b>relation</b> (table) avec ses attributs et sa clé primaire.','Étape 2 : côté Departement, min = 1 (tout département a un dirigeant). La clé <b>numero</b> d\'Employe part dans <b>Departement</b> et devient la clé étrangère <b>numEmp#</b>.']},
+  '1n':{mcd:OCC['1n'].mcd,
+    tables:[{id:'A',name:'Personne',cols:['numero','nom','tel'],at:1},{id:'B',name:'Voiture',cols:['matricule','marque'],at:1,fk:[{label:'numero#',from:'A',at:2}]}],
+    text:['Le MCD : une association <b>1‑n</b> « possede ».','Étape 1 : chaque <b>entité</b> devient une <b>relation</b> (table).','Étape 2 : Voiture est du côté <b>max = 1</b> (1,1). Elle reçoit la clé de Personne : <b>numero#</b>. Chaque voiture « pointe » vers son propriétaire.']},
+  'nm':{mcd:OCC['nm'].mcd,
+    tables:[{id:'A',name:'Etudiant',cols:['numero','nom','tel'],at:1},{id:'R',name:'Etudie',cols:['note'],nopk:true,at:2,fk:[{label:'numero#',from:'A',at:3,pk:true},{label:'code#',from:'B',at:3,pk:true}]},{id:'B',name:'Matiere',cols:['code','nom'],at:1}],
+    text:['Le MCD : une association <b>n‑m</b> « etudie » qui porte l\'attribut note.','Étape 1 : chaque <b>entité</b> devient une <b>relation</b>.','Étape 2 : l\'association n‑m devient elle aussi une <b>relation</b> : Etudie, avec son attribut note.','Étape 3 : les deux clés primaires arrivent dans Etudie. Ensemble, <b>(numero#, code#)</b> forment sa clé primaire.']}
+};
+let trK='11',trI=0,trTimer=null;
+function trBuild(){
+  const c=TR[trK];drawMCD($('#trMcd'),c.mcd);
+  $('#trTables').innerHTML=c.tables.map(t=>`<div class="tbl" data-t="${t.id}"><div class="th">${t.name}</div>
+    ${(t.fk||[]).filter(f=>f.pk).map((f,j)=>`<div class="col fk pkfk" data-f="${t.id}${j}">${f.label}</div>`).join('')}
+    ${t.cols.map((cn,j)=>`<div class="col ${j===0&&!t.nopk?'pk':''}">${cn}</div>`).join('')}
+    ${(t.fk||[]).map((f,j)=>f.pk?'':`<div class="col fk" data-f="${t.id}${j}">${f.label}</div>`).join('')}</div>`).join('');
+  $$('#trTabs button').forEach(b=>b.classList.toggle('on',b.dataset.k===trK));
+}
+function trShow(k,animate){
+  const c=TR[trK];trI=k;
+  c.tables.forEach(t=>{const T=$(`#trTables [data-t="${t.id}"]`);T.classList.toggle('vis',t.at<=k);
+    (t.fk||[]).forEach((f,j)=>{const F=$(`#trTables [data-f="${t.id}${j}"]`);
+      if(f.at<k||(f.at===k&&!animate))F.classList.add('vis');
+      else if(f.at>k)F.classList.remove('vis');
+      else{F.classList.remove('vis');fly(f.from,F,()=>F.classList.add('vis'));}});});
+  $('#trText').innerHTML=c.text[k];$('#trCount').textContent=`Étape ${k+1} / ${c.text.length}`;
+  $('#trPrev').disabled=k===0;$('#trNext').disabled=k===c.text.length-1;
+}
+function fly(fromId,target,done){
+  const stage=$('#tr'),src=$(`#trTables [data-t="${fromId}"] .col.pk`)||$(`#trTables [data-t="${fromId}"] .th`);
+  const sr=stage.getBoundingClientRect(),a=src.getBoundingClientRect();
+  const chip=document.createElement('div');chip.className='chip';chip.textContent=target.textContent.replace('#','');stage.appendChild(chip);
+  const x0=a.left-sr.left,y0=a.top-sr.top;chip.style.left=x0+'px';chip.style.top=y0+'px';
+  target.classList.add('vis');const b=target.getBoundingClientRect();target.classList.remove('vis');
+  const dx=b.left-sr.left-x0,dy=b.top-sr.top-y0;
+  const anim=chip.animate([{transform:'translate(0,0) scale(1)'},{transform:`translate(${dx/2}px,${dy/2-50}px) scale(1.15)`},{transform:`translate(${dx}px,${dy}px) scale(1)`}],{duration:1300,easing:'ease-in-out'});
+  anim.onfinish=()=>{chip.remove();done();};
+}
+function trStop(){clearInterval(trTimer);trTimer=null;$('#trPlay').textContent='▶ Lecture';}
+$('#trNext').onclick=()=>{trStop();if(trI<TR[trK].text.length-1)trShow(trI+1,true);};
+$('#trPrev').onclick=()=>{trStop();if(trI>0)trShow(trI-1,false);};
+$('#trPlay').onclick=()=>{if(trTimer){trStop();return;}if(trI===TR[trK].text.length-1){trShow(0,false);}
+  $('#trPlay').textContent='⏸ Pause';trTimer=setInterval(()=>{if(trI<TR[trK].text.length-1)trShow(trI+1,true);else trStop();},2600);};
+$$('#trTabs button').forEach(b=>b.onclick=()=>{trStop();trK=b.dataset.k;trBuild();trShow(0,false);});
+
+/* ================= EXERCICE 1 ================= */
+const EX1=[
+  {q:'Est‑il possible d\'avoir des clients homonymes ?',a:'Oui',hl:['C'],e:'Un client est identifié par son <b>numero</b> (clé primaire). Le nom et le prénom ne sont pas des clés : deux clients peuvent porter les mêmes.'},
+  {q:'Un client peut‑il réserver plusieurs chambres pour la même nuit ?',a:'Oui',hl:['C','a1','R','a2','T','L0','L1','L2','L3'],e:'Côté Client la cardinalité est <b>0,n</b> : il peut faire plusieurs réservations, chacune pour une chambre, aux mêmes dates.'},
+  {q:'Une seule réservation peut‑elle couvrir plusieurs nuits ?',a:'Oui',hl:['R'],e:'Une réservation a une <b>dateArrivee</b> et une <b>dateDepart</b> : elle couvre toutes les nuits entre les deux.'},
+  {q:'Est‑il possible de savoir si une chambre est libre à une date donnée ?',a:'Oui',hl:['R','a2','T','L2','L3'],e:'On cherche une réservation qui <b>concerne</b> cette chambre et dont la période contient cette date. S\'il n\'y en a aucune, la chambre est libre.'},
+  {q:'Deux clients peuvent‑ils réserver la même chambre n°101 pour la nuit du 20/12/2026 ?',a:'Oui',hl:['R','a2','T','L3'],e:'Et c\'est un <b>défaut du modèle</b> : une chambre est concernée par <b>0,n</b> réservations, sans aucune contrainte sur les dates. Pour l\'interdire, il faut une règle contrôlée par l\'application, hors du MCD.'},
+  {q:'Deux chambres d\'un même hôtel peuvent‑elles avoir le même prix ?',a:'Oui',hl:['T','a3','X'],e:'<b>prix</b> est un simple attribut, pas une clé : rien n\'empêche deux chambres d\'avoir la même valeur.'},
+  {q:'Peut‑on avoir un client qui n\'a jamais effectué de réservation ?',a:'Oui',hl:['C','a1','L0'],e:'La cardinalité minimale côté Client est <b>0</b> (0,n) : la participation est optionnelle.'},
+  {q:'Peut‑on effectuer une réservation sans connaître le prix de la chambre ?',a:'Non',hl:['R','a2','T','L2'],e:'Une réservation concerne <b>exactement une</b> chambre (1,1), et chaque chambre a un prix : on le retrouve toujours.'}
+];
+$('#ex1List').innerHTML=EX1.map(x=>`<li style="margin:4px 0">${x.q}</li>`).join('');
+$('#ex1List').setAttribute('type','a');
+CORR.c1=Stepper($('#c1'),{spec:SPECS.EX1,steps:EX1.map((x,i)=>({short:'abcdefgh'[i],title:`${'abcdefgh'[i]}. ${x.q}`,view:{hl:x.hl},
+  html:`<p><span class="answer ${x.a==='Oui'?'oui':'non'}">${x.a}</span>${x.e}</p>`}))});
+
+/* ================= EXERCICE 2 ================= */
+const MLD2=[
+  {html:'Auteur(<span class="pk">numAuteur</span>, nom)',hl:['A']},
+  {html:'Editeur(<span class="pk">numEditeur</span>, nom)',hl:['D']},
+  {html:'Etudiant(<span class="pk">matricule</span>, nom, tel)',hl:['E']},
+  {html:'Livre(<span class="pk">ISBN</span>, titre, anneeEdition, <span class="fk">numAuteur#</span>, <span class="fk">numEditeur#</span>)',hl:['L','ec','ed','A','D','L0','L1','L2','L3']},
+  {html:'Emprunt(<span class="pk"><span class="fk">matricule#</span>, <span class="fk">ISBN#</span>, dateEmprunt</span>, dateRetour)',hl:['em','E','L','L4','L5']}
+];
+CORR.c2=Stepper($('#c2'),{spec:SPECS.EX2,enonce:$('#en2box'),legend:$('#en2leg'),mld:MLD2,steps:[
+  {short:'Entités',title:'Étape 1 : repérer les entités',mark:['ent'],view:{only:['A','L','D','E'],cards:false},
+   html:'<p>Quatre entités : <b>Etudiant</b>, <b>Livre</b>, <b>Auteur</b>, <b>Editeur</b>. On souligne la clé primaire de chacune.</p><div class="callout"><b>Pourquoi Auteur et Editeur sont des entités ?</b>L\'énoncé demande de les enregistrer avec un <b>numéro qui les identifie</b> : ce ne sont pas de simples attributs de Livre.</div>'},
+  {short:'Associations',title:'Étape 2 : repérer les associations',mark:['ent','ass'],view:{cards:false},
+   html:'<p>Un auteur <b>écrit</b> un livre, un éditeur <b>édite</b> un livre, un étudiant <b>emprunte</b> un livre.</p><div class="callout"><b>Où placer les dates ?</b>dateEmprunt et dateRetour dépendent de l\'étudiant <b>et</b> du livre : elles vont dans <b>EMPRUNTE</b>.</div>'},
+  {short:'Cardinalités',title:'Étape 3 : fixer les cardinalités, dans les deux sens',mark:['card'],view:{},
+   html:`<table class="t"><tr><th>Association</th><th>Sens 1</th><th>Sens 2</th></tr>
+   <tr><td>ECRIT</td><td>Un livre : <b>1,1</b> auteur</td><td>Un auteur : <b>1,n</b> livres</td></tr>
+   <tr><td>EDITE</td><td>Un livre : <b>1,1</b> éditeur</td><td>Un éditeur : <b>1,n</b> livres</td></tr>
+   <tr><td>EMPRUNTE</td><td>Un étudiant : <b>0,n</b> emprunts</td><td>Un livre : <b>0,n</b> emprunts</td></tr></table>
+   <div class="callout"><b>Le minimum 1 côté Auteur et Editeur</b>Un auteur ou un éditeur n\'est enregistré que s\'il a un livre. Côté EMPRUNTE, l\'énoncé ne dit rien : 0,n est une <b>hypothèse</b>, à écrire dans la copie.</div>`},
+  {short:'MLD 1',title:'Étape 4 : les entités sans clé étrangère',mld:3,mldHl:[0,1,2],view:{hl:['A','D','E']},
+   html:'<p>Auteur, Editeur et Etudiant ne sont du côté <b>1,1</b> d\'aucune association : chacune devient une relation avec ses seuls attributs.</p>'},
+  {short:'MLD 2',title:'Étape 5 : les associations 1‑n',mld:4,mldHl:3,view:{hl:MLD2[3].hl},
+   html:'<p>Livre est du côté <b>max = 1</b> dans ECRIT et dans EDITE : elle reçoit <b>numAuteur#</b> et <b>numEditeur#</b>.</p>'},
+  {short:'MLD 3',title:'Étape 6 : l\'association n‑m',mld:5,mldHl:4,view:{hl:MLD2[4].hl},
+   html:'<p>EMPRUNTE devient la relation <b>Emprunt</b>, avec les deux clés étrangères et ses attributs.</p><div class="callout"><b>Pourquoi dateEmprunt dans la clé ?</b>Avec la seule clé (matricule, ISBN), le deuxième emprunt du même livre par le même étudiant serait <b>refusé</b> : la ligne existe déjà. Un emprunt est identifié par <b>qui, quoi et quand</b>. dateRetour reste hors de la clé : elle peut être NULL.</div>',
+   sideNote:'<p class="lead" style="font-size:14px;margin-top:8px">Cliquez sur une ligne pour la retrouver dans le MCD.</p>'},
+  {short:'Instance',title:'Étape 7 : exemple d\'instance',noDiagram:true,
+   html:`<div class="tables">
+    <table class="t"><caption>Auteur</caption><tr><th><u>numAuteur</u></th><th>nom</th></tr><tr><td>1</td><td>Carlos</td></tr><tr><td>2</td><td>Sidina</td></tr></table>
+    <table class="t"><caption>Editeur</caption><tr><th><u>numEditeur</u></th><th>nom</th></tr><tr><td>10</td><td>Vuibert</td></tr><tr><td>11</td><td>Addison‑Wesley</td></tr></table>
+    <table class="t"><caption>Etudiant</caption><tr><th><u>matricule</u></th><th>nom</th><th>tel</th></tr><tr><td>100</td><td>Oumar</td><td>44 25 36 12</td></tr><tr><td>101</td><td>Fatma</td><td>22 18 09 74</td></tr></table>
+    <table class="t"><caption>Livre</caption><tr><th><u>ISBN</u></th><th>titre</th><th>anneeEdition</th><th>numAuteur#</th><th>numEditeur#</th></tr><tr><td>978‑2‑7117‑4842‑3</td><td>Bases de données</td><td>2012</td><td>1</td><td>10</td></tr><tr><td>978‑0‑321‑19784‑9</td><td>An Introduction to Database Systems</td><td>2003</td><td>2</td><td>11</td></tr><tr><td>978‑2‑7117‑5321‑2</td><td>Le modèle relationnel</td><td>2015</td><td>1</td><td>10</td></tr></table>
+    <table class="t"><caption>Emprunt</caption><tr><th><u>matricule#</u></th><th><u>ISBN#</u></th><th><u>dateEmprunt</u></th><th>dateRetour</th></tr><tr class="hlrow"><td>100</td><td>978‑2‑7117‑4842‑3</td><td>12/01/2026</td><td>26/01/2026</td></tr><tr class="hlrow"><td>100</td><td>978‑2‑7117‑4842‑3</td><td>04/03/2026</td><td class="null">NULL</td></tr><tr><td>100</td><td>978‑0‑321‑19784‑9</td><td>04/03/2026</td><td class="null">NULL</td></tr><tr><td>101</td><td>978‑2‑7117‑5321‑2</td><td>20/02/2026</td><td>02/03/2026</td></tr></table></div>
+   <div class="callout"><b>Lecture</b>Les deux premières lignes : même étudiant, même livre. Elles existent toutes les deux parce que la date fait partie de la clé. Les deux NULL : livres pas encore rendus.</div>`}
+]});
+
+/* ================= EXERCICE 3 ================= */
+const MLD3=[
+  {html:'Medecin(<span class="pk">NOMED</span>, NOMM, SPE, <span class="fk">NOSER#</span>)',hl:['M','emp','S','L2','L3']},
+  {html:'Chambre(<span class="pk">NOCH</span>, ETAGE, <span class="fk">NOSER#</span>)',hl:['C','dis','S','L4','L5']},
+  {html:'Patient(<span class="pk">NOPAT</span>, NOMP, DATENAIS, <span class="fk">NOCH#</span>, <span class="fk">NOMED#</span>)',hl:['P','occ','sui','C','M','L6','L7','L8','L9']},
+  {html:'Soin(<span class="pk">CODES</span>, LIBS)',hl:['So']},
+  {html:'Service(<span class="pk">NOSER</span>, NOMS, BUSER, <span class="fk">NOCHEF#</span>)',hl:['S','dir','M','L0','L1']},
+  {html:'Administration(<span class="pk"><span class="fk">NOPAT#</span>, <span class="fk">CODES#</span>, DATEHEURE</span>, <span class="fk">NOMED#</span>)',hl:['adm','P','M','So','L10','L11','L12']}
+];
+CORR.c3=Stepper($('#c3'),{spec:SPECS.EX3,enonce:$('#en3box'),legend:$('#en3leg'),mld:MLD3,steps:[
+  {short:'Entités',title:'Étape 1 : repérer les entités',mark:['ent'],view:{only:['S','M','C','P','So'],cards:false},
+   html:'<p>Cinq entités : <b>Service</b>, <b>Medecin</b>, <b>Chambre</b>, <b>Patient</b>, <b>Soin</b>.</p><div class="callout"><b>Et le chef de service ?</b>C\'est l\'un des médecins : ce n\'est pas un attribut de Service, mais une <b>association</b> entre Service et Medecin.</div>'},
+  {short:'Associations',title:'Étape 2 : repérer les associations',mark:['ent','ass'],view:{cards:false},
+   html:'<p>Six associations : DIRIGE, EMPLOIE, DISPOSE, OCCUPE, SUIT et <b>ADMINISTRE</b>.</p><div class="callout"><b>Une association ternaire</b>Un soin est donné à un patient, par un médecin, à une date : ADMINISTRE relie <b>trois</b> entités et porte la date (DATEHEURE).</div>'},
+  {short:'Cardinalités',title:'Étape 3 : fixer les cardinalités',mark:['card'],view:{},
+   html:`<table class="t" style="font-size:14.5px"><tr><th>Association</th><th>Sens 1</th><th>Sens 2</th></tr>
+   <tr><td>DIRIGE</td><td>Service : <b>1,1</b> chef</td><td>Medecin : dirige <b>0,1</b> service</td></tr>
+   <tr><td>EMPLOIE</td><td>Medecin : <b>1,1</b> service</td><td>Service : <b>0,n</b> médecins</td></tr>
+   <tr><td>DISPOSE</td><td>Chambre : <b>1,1</b> service</td><td>Service : <b>1,n</b> chambres</td></tr>
+   <tr><td>OCCUPE</td><td>Patient : <b>0,1</b> chambre</td><td>Chambre : <b>0,n</b> patients</td></tr>
+   <tr><td>SUIT</td><td>Patient : <b>1,1</b> médecin</td><td>Medecin : <b>0,n</b> patients</td></tr>
+   <tr><td>ADMINISTRE</td><td colspan="2">Patient, Soin, Medecin : <b>0,n</b></td></tr></table>`},
+  {short:'1‑n (a)',title:'Étape 4 : Medecin et Chambre reçoivent NOSER#',mld:2,mldHl:[0,1],view:{hl:['M','C','emp','dis','S','L2','L3','L4','L5']},
+   html:'<p>Medecin (EMPLOIE) et Chambre (DISPOSE) sont du côté <b>max = 1</b> face à Service : chacune reçoit <b>NOSER#</b>.</p><div class="callout"><b>Et le 1,n de DISPOSE ?</b>Le minimum 1 côté Service ne change rien au MLD. Aucune clé étrangère ne garantit qu\'un service a au moins une chambre : c\'est à contrôler par l\'application.</div>'},
+  {short:'1‑n (b)',title:'Étape 5 : Patient reçoit NOCH# et NOMED#',mld:3,mldHl:2,view:{hl:MLD3[2].hl},
+   html:'<p>Patient est du côté <b>max = 1</b> dans OCCUPE et dans SUIT.</p><div class="callout"><b>NOCH# peut être NULL</b>La cardinalité <b>0,1</b> autorise un patient non hospitalisé, venu en consultation.</div>'},
+  {short:'Soin',title:'Étape 6 : Soin',mld:4,mldHl:3,view:{hl:['So']},
+   html:'<p>Soin n\'est du côté max = 1 d\'aucune association : elle garde seulement ses attributs.</p>'},
+  {short:'1‑1',title:'Étape 7 : l\'association 1‑1 DIRIGE',mld:5,mldHl:4,view:{hl:MLD3[4].hl},
+   html:'<p>Les deux max valent 1 : on regarde les <b>min</b>. La clé étrangère va du côté <b>1,1</b>, donc dans Service : <b>NOCHEF#</b>.</p><div class="callout"><b>Une circularité</b>Service référence Medecin et Medecin référence Service. À la création des tables, NOCHEF# doit accepter NULL le temps d\'insérer les médecins.</div>'},
+  {short:'Ternaire',title:'Étape 8 : l\'association ternaire ADMINISTRE',mld:6,mldHl:5,view:{hl:MLD3[5].hl},
+   html:'<p>ADMINISTRE devient la relation <b>Administration</b>, avec les clés des entités reliées et la date.</p><div class="callout"><b>Pourquoi NOMED# n\'est pas dans la clé ?</b>La clé (NOPAT, CODES, NOMED) interdirait qu\'un patient reçoive deux fois le même soin du même médecin. C\'est <b>DATEHEURE</b> qui identifie : à un instant donné, un patient reçoit un soin d\'un seul médecin.</div>',
+   sideNote:'<p class="lead" style="font-size:14px;margin-top:8px">Cliquez sur une ligne pour la retrouver dans le MCD.</p>'},
+  {short:'Réflexion',title:'Question 3 : où placer la date d\'un soin ?',mld:6,mldHl:5,view:{hl:['adm','P','M','So','L10','L11','L12']},
+   html:'<p>La date n\'appartient à aucune des trois entités prises seule. Elle n\'existe que lorsque les trois sont réunies : <b>ce patient</b>, <b>ce soin</b>, <b>ce médecin</b>.</p><div class="callout"><b>La règle</b>Un attribut se place dans une association quand il dépend de <b>toutes</b> les entités qu\'elle relie.</div>'}
+]});
+
+/* ================= EXERCICE 4 ================= */
+const MLD4=[
+  {html:'Wilaya(<span class="pk">idWilaya</span>, nomWilaya)',hl:['W']},
+  {html:'Session(<span class="pk">idSession</span>, dateSession, lieu)',hl:['Se']},
+  {html:'Membre(<span class="pk">idMembre</span>, nom, prénom, fonction)',hl:['Me']},
+  {html:'Geometre(<span class="pk">idGéomètre</span>, nom, prénom, téléphone)',hl:['G']},
+  {html:'Date(<span class="pk">dateBornage</span>)',hl:['Da']},
+  {html:'Moughataa(<span class="pk">idMoughataa</span>, nomMoughataa, <span class="fk">idWilaya#</span>)',hl:['Mo','app','W','L0','L1']},
+  {html:'Lotissement(<span class="pk">idLotissement</span>, nomLotissement, dateCréation, <span class="fk">idMoughataa#</span>)',hl:['Lt','sit','Mo','L6','L7']},
+  {html:'Lot(<span class="pk">idLot</span>, numéroLot, superficie, usage, statut, <span class="fk">idLotissement#</span>)',hl:['Lo','com','Lt','L8','L9']},
+  {html:'Paiement(<span class="pk">idPaiement</span>, datePaiement, montant, mode, <span class="fk">idLot#</span>)',hl:['Pa','reg','Lo','L10','L11']},
+  {html:'Litige(<span class="pk">idLitige</span>, dateOuverture, motif, décision, <span class="fk">idLot#</span>)',hl:['Li','con','Lo','L29','L30']},
+  {html:'Citoyen(<span class="pk">NNI</span>, nom, prénom, téléphone, adresse, <span class="fk">idWilayaNaissance#</span>, <span class="fk">idWilayaResidence#</span>)',hl:['Ci','nai','res','W','L2','L3','L4','L5']},
+  {html:'Demande(<span class="pk">idDemande</span>, dateDépôt, usageDemandé, état, <span class="fk">NNI#</span>, <span class="fk">idSession#</span>)',hl:['De','dep','exa','Ci','Se','L19','L20','L21','L22']},
+  {html:'Cession(<span class="pk">idCession</span>, dateCession, prix, <span class="fk">idLot#</span>, <span class="fk">NNIcédant#</span>, <span class="fk">NNIacquéreur#</span>)',hl:['Ce','por','ced','acq','Lo','Ci','L23','L24','L25','L26','L27','L28']},
+  {html:'Attribution(<span class="pk"><span class="fk">idLot#</span></span>, <span class="fk">idDemande#</span>, dateAttribution, numéroPermis)',hl:['att','Lo','De','L15','L16']},
+  {html:'Avis(<span class="pk"><span class="fk">idMembre#</span>, <span class="fk">idDemande#</span></span>, avis, commentaire)',hl:['avi','Me','De','L17','L18']},
+  {html:'Implication(<span class="pk"><span class="fk">idLitige#</span>, <span class="fk">NNI#</span></span>, rôle)',hl:['imp','Li','Ci','L31','L32']},
+  {html:'Bornage(<span class="pk"><span class="fk">idLot#</span>, <span class="fk">idGéomètre#</span>, <span class="fk">dateBornage#</span></span>, observations)',hl:['bor','Lo','G','Da','L12','L13','L14']}
+];
+const R=(a,b)=>Array.from({length:b-a+1},(_,k)=>a+k);
+CORR.c4=Stepper($('#c4'),{spec:SPECS.EX4,mld:MLD4,steps:[
+  {short:'Entités',title:'Étape 1 : les entités sans clé étrangère',mld:5,mldHl:R(0,4),view:{hl:['W','Se','Me','G','Da']},
+   html:'<p>Chaque entité devient une relation. Wilaya, Session, Membre, Géomètre et Date ne sont du côté <b>max = 1</b> d\'aucune association : elles gardent seulement leurs attributs.</p>'},
+  {short:'1‑n',title:'Étape 2 : les associations 1‑n',mld:10,mldHl:R(5,9),view:{hl:['Mo','Lt','Lo','Pa','Li','app','sit','com','reg','con','W','L0','L1','L6','L7','L8','L9','L10','L11','L29','L30']},
+   html:'<p>La clé étrangère va dans la relation du côté <b>max = 1</b> : APPARTENIR, SITUER, COMPOSER, RÉGLER et CONCERNER.</p>'},
+  {short:'Citoyen',title:'Étape 3 : deux clés étrangères vers la même table',mld:11,mldHl:10,view:{hl:MLD4[10].hl},
+   html:'<p>NAÎTRE_DANS et RÉSIDER_DANS relient toutes les deux Citoyen à Wilaya. Deux associations donnent <b>deux colonnes</b>, qu\'il faut renommer : <b>idWilayaNaissance#</b> et <b>idWilayaResidence#</b>.</p>'},
+  {short:'Demande',title:'Étape 4 : Demande',mld:12,mldHl:11,view:{hl:MLD4[11].hl},
+   html:'<p>Demande est du côté max = 1 dans DÉPOSER et dans EXAMINER : elle reçoit <b>NNI#</b> et <b>idSession#</b>.</p><div class="callout"><b>idSession# peut être NULL</b>Côté Demande, EXAMINER vaut <b>0,1</b> : une demande peut ne pas encore être examinée.</div>'},
+  {short:'Cession',title:'Étape 5 : Cession',mld:13,mldHl:12,view:{hl:MLD4[12].hl},
+   html:'<p>Cession reçoit <b>idLot#</b> (PORTER_SUR) et deux clés vers Citoyen : <b>NNIcédant#</b> (CÉDER) et <b>NNIacquéreur#</b> (ACQUÉRIR).</p><div class="callout"><b>Une contrainte hors du modèle</b>Rien n\'empêche que le cédant et l\'acquéreur soient la même personne : cette règle est à ajouter hors du MCD.</div>'},
+  {short:'1‑1',title:'Étape 6 : ATTRIBUER, une 1‑1 avec 0,1 des deux côtés',mld:14,mldHl:13,view:{hl:MLD4[13].hl},
+   html:'<p>Un lot peut n\'être attribué à personne et une demande peut n\'avoir reçu aucun lot. Une clé étrangère dans Lot ou dans Demande serait souvent vide : on crée une relation <b>Attribution</b> avec les seules attributions réelles.</p><div class="callout"><b>Clé et unicité</b>idLot est la clé primaire. Il faut aussi déclarer <b>idDemande UNIQUE</b>, sinon deux lots pourraient être attribués à la même demande.</div>'},
+  {short:'n‑m',title:'Étape 7 : les associations n‑m',mld:16,mldHl:[14,15],view:{hl:['avi','imp','Me','De','Li','Ci','L17','L18','L31','L32']},
+   html:'<p>DONNER_AVIS et IMPLIQUER deviennent des relations : la clé est formée des deux clés étrangères, et les attributs de l\'association suivent.</p><div class="callout"><b>Le 2,n de IMPLIQUER</b>Un litige implique au moins deux citoyens. Aucune clé ne peut le garantir : c\'est une contrainte à contrôler par l\'application.</div>'},
+  {short:'Ternaire',title:'Étape 8 : l\'association ternaire BORNER',mld:17,mldHl:16,view:{hl:MLD4[16].hl},
+   html:'<p>Les trois identifiants forment la clé de <b>Bornage</b> ; observations est l\'attribut porté par l\'association.</p><div class="callout"><b>L\'entité Date</b>Réduite à son seul identifiant, elle peut être supprimée dans une mise en œuvre réelle : dateBornage devient une simple colonne de Bornage.</div>',
+   sideNote:'<p class="lead" style="font-size:14px;margin-top:8px">Cliquez sur une ligne pour la retrouver dans le MCD.</p>'},
+  {short:'Bilan',title:'Le MLD complet : 17 relations',mld:17,mldHl:-1,view:{},
+   html:'<p><b>13 entités</b> donnent 13 relations. S\'y ajoutent <b>4 relations</b> issues d\'associations : Attribution, Avis, Implication et Bornage.</p>',
+   sideNote:'<p class="lead" style="font-size:14px;margin-top:8px">Cliquez sur une ligne pour la retrouver dans le MCD.</p>'}
+]});
+
+
+/* v3 : titres de notions et en-têtes d'exercices */
+$$('#notions h3').forEach(h=>{const m=h.textContent.match(/^(\d+)\.\s*(.*)$/);if(!m)return;h.className='ntitle';h.dataset.t=m[2];h.innerHTML=`<span class="nb">${m[1]}</span><span>${m[2]}</span>`;});
+['ex1','ex2','ex3','ex4'].forEach((id,k)=>{const hd=$('#'+id+' .sec-head > div');if(!hd)return;const w=document.createElement('div');w.className='exhead';
+  const b=document.createElement('span');b.className='bigbub';b.textContent=k+1;hd.parentNode.insertBefore(w,hd);w.appendChild(b);w.appendChild(hd);});
+/* ================= Navigation, zoom, plein écran ================= */
+const links=$$('#navlinks a');
+
+/* ================= Affichage page par page ================= */
+const PAGES=[];
+(function buildPages(){
+  const hero=$('header.hero');hero.classList.add('cover');$('main').prepend(hero);
+  PAGES.push({id:'accueil',sec:'accueil',el:hero,title:'TD 1 : Modélisation',short:'0'});
+  const w=$('#notions .wrap'),kids=[...w.children];
+  const headEnd=kids.findIndex(k=>k.tagName==='H3');
+  const sub=document.createElement('div');sub.className='subnav';kids[headEnd-1].after(sub);
+  let cur=null,n=0;
+  kids.slice(headEnd).forEach(k=>{
+    if(k.tagName==='H3'||k.classList.contains('qbreak')){
+      cur=document.createElement('div');cur.className='npage';k.before(cur);n++;
+      const isQ=k.classList.contains('qbreak');
+      PAGES.push({id:isQ?'questions':'n'+n,sec:'notions',el:cur,title:isQ?'Questions':(k.dataset.t||k.textContent.replace(/^\d+\.\s*/,'')),short:isQ?'?':String(n)});
+    }
+    cur.appendChild(k);
+  });
+  sub.innerHTML=PAGES.map((p,i)=>p.sec==='notions'?`<button data-i="${i}" title="${p.title}">${p.short}</button>`:'').join('');
+  sub.querySelectorAll('button').forEach(b=>b.onclick=()=>showPage(+b.dataset.i));
+  ['ex1','ex2','ex3','ex4'].forEach(id=>{const sec=$('#'+id);PAGES.push({id,sec:id,el:sec,title:sec.querySelector('.tag').textContent.split('·')[0].trim()+' · '+sec.querySelector('h2').textContent});});
+  $$('main section').forEach(sc=>sc.classList.add('pg'));
+})();
+let PI=0;
+function showPage(i,noScroll){
+  PI=Math.max(0,Math.min(PAGES.length-1,i));const p=PAGES[PI];
+  $$('main section').forEach(sc=>sc.classList.toggle('page-hidden',sc.id!==p.sec));
+  if(p.sec==='notions')PAGES.forEach(q=>{if(q.sec==='notions')q.el.classList.toggle('page-hidden',q!==p);});
+  $('header.hero').classList.toggle('page-hidden',p.id!=='accueil');
+  $$('#notions .subnav button').forEach(b=>{const j=+b.dataset.i;b.className=j<PI?'done':j===PI?'cur':'';});
+  const secEl=document.getElementById(p.sec);
+  links.forEach(a=>{const on=a.dataset.sec===p.sec;a.classList.toggle('active',on);a.style.background=on?colorOf(secEl):'';});
+  const pv=PAGES[PI-1],nx=PAGES[PI+1];
+  $('#pgPrev').innerHTML=pv?`← <small>${pv.title}</small>`:'←';$('#pgPrev').disabled=!pv;
+  $('#pgNext').innerHTML=nx?`<small>${nx.title}</small> →`:'Fin';$('#pgNext').disabled=!nx;
+  $('#pgCount').textContent=`${PI+1} / ${PAGES.length}`;
+  {const wh=$('#where');['s-notions','s-ex1','s-ex2','s-ex3','s-ex4'].forEach(c=>wh.classList.remove(c));wh.classList.add('s-'+p.sec);
+   wh.querySelector('span').textContent=p.sec==='notions'?`Notion ${p.short} · ${p.title}`:p.title;}
+  $('#progress').style.width=((PI+1)/PAGES.length*100)+'%';
+  try{history.replaceState(null,'','#'+p.id);}catch(e){}
+  if(p.id==='n9'&&typeof trShow==='function'){trStop();trBuild();trShow(0,false);}
+  $('main').scrollTop=0;
+}
+$('#pgPrev').onclick=()=>showPage(PI-1);$('#pgNext').onclick=()=>showPage(PI+1);
+function firstOf(sec){return PAGES.findIndex(p=>p.sec===sec);}
+$$('a[href^="#"]').forEach(a=>{const h=a.getAttribute('href').slice(1);const i=PAGES.findIndex(p=>p.id===h)>=0?PAGES.findIndex(p=>p.id===h):firstOf(h);
+  if(i>=0)a.addEventListener('click',e=>{e.preventDefault();showPage(i);});});
+addEventListener('keydown',e=>{if(e.target.closest('input,textarea,select')||e.ctrlKey||e.metaKey||e.altKey)return;
+  if(e.key==='ArrowRight'||e.key==='PageDown'){e.preventDefault();showPage(PI+1);}else if(e.key==='ArrowLeft'||e.key==='PageUp'){e.preventDefault();showPage(PI-1);}});
+function fromHash(){let h='';try{h=location.hash.slice(1);}catch(e){}const i=PAGES.findIndex(p=>p.id===h);return i>=0?i:(firstOf(h)>=0?firstOf(h):0);}
+addEventListener('hashchange',()=>{const i=fromHash();if(i!==PI)showPage(i);});
+let z=1;function setZ(v){z=Math.min(1.6,Math.max(.8,v));['header','main','footer'].forEach(s=>$(s).style.zoom=z);}
+$('#zIn').onclick=()=>setZ(z+.1);$('#zOut').onclick=()=>setZ(z-.1);
+$('#fs').onclick=()=>{try{if(document.fullscreenElement)document.exitFullscreen();else if(document.documentElement.requestFullscreen)document.documentElement.requestFullscreen().catch(()=>{});}catch(e){}};
+
+
+/* mode projecteur (mémorisé sur cet appareil) */
+function setProj(on){document.body.classList.toggle('proj',on);try{localStorage.setItem('td1proj',on?'1':'0');}catch(e){}
+  $$('.diagram').forEach(d=>{const v=DRAWN.get(d);if(v)drawMCD(d,v[0],v[1]);});}
+$('#proj').onclick=()=>setProj(!document.body.classList.contains('proj'));
+try{if(localStorage.getItem('td1proj')==='1')document.body.classList.add('proj');}catch(e){}
+/* ================= Démarrage ================= */
+drawMCD($('#ex1Mcd'),SPECS.EX1);drawMCD($('#ex4Mcd'),SPECS.EX4);
+drawOcc();trBuild();trShow(0,false);showPage(fromHash(),true);
+try{document.fonts.ready.then(()=>{DRAWN.forEach((v,box)=>{if(box.isConnected)drawMCD(box,...v);});});}catch(e){}
+</script>
+</body>
+</html>
