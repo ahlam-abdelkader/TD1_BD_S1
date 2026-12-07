@@ -517,27 +517,6 @@ table.dt,body.proj table.dt{box-shadow:none;border:1px solid #dfe2ea}
 table.dt caption,table.dt.capon caption{background:#5b3fc4;color:#fff;box-shadow:none;border:1px solid #5b3fc4}
 table.dt th{background:#efebfd;color:#4a2fb0}
 table.dt tr.hl td,table.dt tr.hl:nth-child(odd) td{background:#ddd3fb}
-
-/* notion 10 : clés et notation */
-.u{text-decoration:underline;text-decoration-thickness:2px;text-underline-offset:5px;font-weight:700}
-.h{color:#c92a2a;font-weight:700}
-.kx{background:#fff;border-radius:20px;box-shadow:0 0 0 1px var(--line);padding:18px 20px;margin-top:14px}
-.kx-q{font-family:var(--sans);font-weight:700;font-size:18px;margin:4px 0 0;color:var(--c)}
-.kx-mcd{display:flex;justify-content:center;overflow-x:auto}
-.kx-mcd svg{max-width:100%;height:auto}
-.kx-out{display:grid;gap:10px;margin-top:12px}
-.kx-sol{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-.kx-box{background:var(--cs);border-radius:14px;padding:12px 14px;opacity:0;transform:translateY(8px);transition:opacity .45s,transform .45s}
-.kx-box.on{opacity:1;transform:none}
-.kx-box small{display:block;font-family:var(--sans);font-size:12.5px;font-weight:700;letter-spacing:.06em;text-transform:uppercase;color:var(--muted);margin-bottom:4px}
-.kx-rel{font-family:var(--mono);font-size:17px;line-height:1.9}
-.kx-rule{font-size:17px;margin:2px 0 0}
-.kq{display:grid;gap:10px;margin-top:12px}
-.kq-row{display:flex;flex-wrap:wrap;align-items:center;gap:10px;background:#fff;border-radius:14px;box-shadow:0 0 0 1px var(--line);padding:10px 14px}
-.kq-row .kx-rel{flex:1;min-width:240px;font-size:16px}
-.kq-row button{border:0;border-radius:999px;padding:8px 14px;font:700 14px var(--sans);cursor:pointer;background:var(--cs);color:var(--c)}
-.kq-row button.ok{background:#d3f9d8;color:#2b8a3e}.kq-row button.ko{background:#ffe3e3;color:#c92a2a}
-.kq-row .fb{flex-basis:100%;font-size:15px;color:var(--muted);display:none}.kq-row .fb.on{display:block}
 </style>
 </head>
 <body>
@@ -681,22 +660,6 @@ table.dt tr.hl td,table.dt tr.hl:nth-child(odd) td{background:#ddd3fb}
     <div class="card" style="--k:#0ca678"><h4>n‑m</h4><p>Une <b>nouvelle relation</b> ; sa clé = les deux clés étrangères.</p></div>
   </div>
   <div class="callout"><b>Association ternaire</b>Une association qui relie trois entités devient une <b>nouvelle relation</b> ; sa clé est formée des clés étrangères des entités reliées.</div>
-
-  <h3>10. Clé primaire, clé étrangère et notation</h3>
-  <div class="grid g2">
-    <div class="card" style="--k:#0ca678"><h4>Clé primaire</h4><p>Identifie chaque ligne. On la <b>souligne</b>.</p><div class="ex">Etudiant(<span class="u">matricule</span>, nom)</div></div>
-    <div class="card" style="--k:#c92a2a"><h4>Clé étrangère</h4><p>Clé primaire d'une autre table, qui sert à relier. On ajoute un <b>#</b>.</p><div class="ex">Voiture(<span class="u">immat</span>, marque, <span class="h">idPersonne#</span>)</div></div>
-  </div>
-  <div class="tabs" id="kxTabs"><button data-k="1n" class="on">1‑n</button><button data-k="11a">1‑1 : 0,1 / 1,1</button><button data-k="11b">1‑1 : 1,1 / 1,1</button><button data-k="11c">1‑1 : 0,1 / 0,1</button><button data-k="nm">n‑m</button></div>
-  <div class="kx">
-    <div class="kx-mcd" id="kxMcd"></div>
-    <p class="kx-q" id="kxQ"></p>
-    <div class="kx-out" id="kxOut"></div>
-    <div class="st-nav"><button class="btn" id="kxReset">Recommencer</button><button class="btn main" id="kxNext">Voir la réponse</button></div>
-  </div>
-  <div class="callout"><b>À retenir</b>Une clé étrangère a toujours un <b>#</b>. Dans une <b>nouvelle table</b>, les clés étrangères sont soulignées <b>ensemble, d'un seul trait</b> : elles forment la clé primaire. Dans les autres tables, la clé étrangère n'est <b>pas soulignée</b>.</div>
-  <div class="mld-title" style="margin-top:18px">À vous : souligner ou pas ?</div>
-  <div class="kq" id="kq"></div>
 </div></section>
 
 <!-- ================= EX 1 ================= -->
@@ -1291,48 +1254,6 @@ $('#proj').onclick=()=>setProj(!document.body.classList.contains('proj'));
 try{if(localStorage.getItem('td1proj')==='1')document.body.classList.add('proj');}catch(e){}
 /* ================= Démarrage ================= */
 drawMCD($('#ex1Mcd'),SPECS.EX1);drawMCD($('#ex4Mcd'),SPECS.EX4);
-
-/* ================= Notion 10 : clés ================= */
-const KX={
- '1n':{e1:['Personne',['idPersonne','nom']],a:['POSSÈDE'],e2:['Voiture',['immat','marque']],c:['0,n','1,1'],tgt:'E2',
-  q:'Où va la clé étrangère ?',rule:'1‑n : la clé étrangère va dans la table du côté <b>max = 1</b>.',
-  sol:[['',[['Personne',[['idPersonne','pk'],['nom']]],['Voiture',[['immat','pk'],['marque'],['idPersonne','fk']]]]]]},
- '11a':{e1:['Employé',['matricule','nom']],a:['DIRIGE'],e2:['Département',['codeDep','nomDep']],c:['0,1','1,1'],tgt:'E2',
-  q:'Où va la clé étrangère ?',rule:'1‑1 : la clé étrangère va dans la table du côté <b>1,1</b> (min = 1).',
-  sol:[['',[['Employé',[['matricule','pk'],['nom']]],['Département',[['codeDep','pk'],['nomDep'],['matricule','fk']]]]]]},
- '11b':{e1:['Etudiant',['matricule','nom']],a:['POSSÈDE'],e2:['CarteEtudiant',['numCarte','dateFin']],c:['1,1','1,1'],tgt:'E2',
-  q:'Où va la clé étrangère ?',rule:'1,1 des deux côtés : dans <b>l\'une ou l\'autre</b> table. Ici, dans CarteEtudiant.',
-  sol:[['',[['Etudiant',[['matricule','pk'],['nom']]],['CarteEtudiant',[['numCarte','pk'],['dateFin'],['matricule','fk']]]]]]},
- '11c':{e1:['Employé',['matricule','nom']],a:['OCCUPE'],e2:['Bureau',['numBureau','étage']],c:['0,1','0,1'],tgt:'E2',
-  q:'Où va la clé étrangère ?',rule:'0,1 des deux côtés : <b>deux solutions acceptées</b>.',
-  sol:[['Solution 1 : dans l\'une des deux tables',[['Bureau',[['numBureau','pk'],['étage'],['matricule','fk']]]]],
-       ['Solution 2 : une nouvelle table',[['Occupe',[['matricule','pkfk'],['numBureau','pkfk']]]]]]},
- 'nm':{e1:['Etudiant',['matricule','nom']],a:['ÉTUDIE',['note']],e2:['Matière',['codeMat','libellé']],c:['1,n','0,n'],tgt:'A',
-  q:'Que devient l\'association ?',rule:'n‑m : une <b>nouvelle table</b>. Ses clés étrangères, soulignées ensemble, forment sa clé primaire.',
-  sol:[['',[['Etudiant',[['matricule','pk'],['nom']]],['Matière',[['codeMat','pk'],['libellé']]],['Etudie',[['matricule','pkfk'],['codeMat','pkfk'],['note']]]]]]}
-};
-function kxRel(name,cols,hide){let out='',grp=[];const flush=()=>{if(grp.length){out+=(out?', ':'')+'<span class="u">'+grp.join(', ')+'</span>';grp=[];}};
- cols.forEach(([n,t])=>{if(hide&&t==='pkfk')t='fk';const lab=t==='fk'||t==='pkfk'?'<span class="h">'+n+'#</span>':n;if(t==='pk'||t==='pkfk')grp.push(lab);else{flush();out+=(out?', ':'')+lab;}});flush();
- return name+'('+out+')';}
-let kxK='1n',kxS=0;
-function kxDraw(){const d=KX[kxK],box=$('#kxMcd');
- const spec={w:640,h:160,entities:[{id:'E1',name:d.e1[0],x:110,y:80,attrs:d.e1[1].map((a,i)=>i?a:K(a))},{id:'E2',name:d.e2[0],x:530,y:80,attrs:d.e2[1].map((a,i)=>i?a:K(a))}],
-  assocs:[{id:'A',name:d.a[0],x:320,y:80,attrs:d.a[1]||[]}],links:[{e:'E1',a:'A',card:d.c[0]},{e:'E2',a:'A',card:d.c[1]}]};
- drawMCD(box,spec,kxS===1?{hl:d.tgt==='A'?['A']:[d.tgt,'L1']}:{});
- $('#kxQ').innerHTML=kxS?d.rule:d.q;
- $('#kxOut').innerHTML=kxS>=2?'<div class="kx-sol">'+d.sol.map(([t,rels])=>'<div class="kx-box">'+(t?'<small>'+t+'</small>':'')+rels.map(r=>'<div class="kx-rel">'+kxRel(r[0],r[1])+'</div>').join('')+'</div>').join('')+'</div>':'';
- requestAnimationFrame(()=>$$('#kxOut .kx-box').forEach((b,i)=>setTimeout(()=>b.classList.add('on'),i*250)));
- $('#kxNext').textContent=kxS===0?'Voir la réponse':kxS===1?'Voir le MLD':'Cas suivant';}
-$$('#kxTabs button').forEach(b=>b.onclick=()=>{$$('#kxTabs button').forEach(x=>x.classList.toggle('on',x===b));kxK=b.dataset.k;kxS=0;kxDraw();});
-$('#kxNext').onclick=()=>{if(kxS<2){kxS++;kxDraw();}else{const t=$$('#kxTabs button'),i=t.findIndex(x=>x.dataset.k===kxK);t[(i+1)%t.length].click();}};
-$('#kxReset').onclick=()=>{kxS=0;kxDraw();};
-kxDraw();
-const kqC=[['Voiture',[['immat','pk'],['marque'],['idPersonne','fk']]],['Etudie',[['matricule','pkfk'],['codeMat','pkfk'],['note']]],['Département',[['codeDep','pk'],['nomDep'],['matricule','fk']]]];
-const KQ=[[kxRel(...kqC[0]),'idPersonne#',false,'Non : lien 1‑n, la clé étrangère garde seulement le #.',kxRel(...kqC[0],1)],
- [kxRel(...kqC[1]),'matricule# et codeMat#',true,'Oui : nouvelle table n‑m, elles forment ensemble la clé primaire.',kxRel(...kqC[1],1)],
- [kxRel(...kqC[2]),'matricule#',false,'Non : lien 1‑1, la clé étrangère n\'est pas soulignée.',kxRel(...kqC[2],1)]];
-$('#kq').innerHTML=KQ.map((q,i)=>'<div class="kq-row" data-i="'+i+'"><div class="kx-rel">'+q[4]+'</div><span>'+q[1]+' :</span><button data-v="1">Souligner</button><button data-v="0">Ne pas souligner</button><div class="fb">'+q[3]+'</div></div>').join('');
-$$('#kq .kq-row').forEach(r=>{const q=KQ[+r.dataset.i];r.querySelectorAll('button').forEach(b=>b.onclick=()=>{const ok=(b.dataset.v==='1')===q[2];r.querySelectorAll('button').forEach(x=>x.classList.remove('ok','ko'));b.classList.add(ok?'ok':'ko');const f=r.querySelector('.fb');f.innerHTML=(ok?'Bravo. ':'Pas tout à fait. ')+q[3];f.classList.add('on');r.querySelector('.kx-rel').innerHTML=q[0];});});
 drawOcc();trBuild();trShow(0,false);showPage(fromHash(),true);
 try{document.fonts.ready.then(()=>{DRAWN.forEach((v,box)=>{if(box.isConnected)drawMCD(box,...v);});});}catch(e){}
 </script>
